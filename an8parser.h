@@ -3442,8 +3442,6 @@ static const double AN8_HARD_WEIGHT_THRESHOLD = 0.9;
 static void an8_apply_weights(const an8_project* p, scene::ISkinnedMesh* AnimatedMesh, const an8_figure* figure,
                               std::vector<an8_joint_record>& joints, std::vector<an8_nobj_record>& nobjs)
 {
-    (void)p;
-
     std::vector<int> w_joint;
     std::vector<double> w_value;
 

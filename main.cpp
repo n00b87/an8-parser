@@ -168,7 +168,7 @@ int main()
 
 	an8::an8_project p = an8::loadAN8("assets/test5.an8");
 	p = an8::loadAN8("assets/knight_f4.an8");
-	p = an8::loadAN8("assets/an8_scene_test.an8");
+	//p = an8::loadAN8("assets/an8_scene_test.an8");
 
 	std::cout << "test load: " << p.scenes.size() << std::endl;
 	//device->drop();
