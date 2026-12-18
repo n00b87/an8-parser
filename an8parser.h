@@ -285,6 +285,7 @@ struct an8_namedobject
     an8_name name_block;
     an8_base base;
     an8_base pivot;
+    double scale;
     an8_material material;
     std::vector<an8_weightedBy> weightedBy;
     std::vector<an8_meshWeights> meshWeights;
@@ -999,24 +1000,26 @@ void getPoints3f(std::vector<an8_point3f>* points, an8_file_block* block)
 {
     double v[3];
     int vi = 0;
-    std::string arg = "";
+    std::string arg;
+    arg.reserve(32);
 
     bool in_scope = false;
+    const std::string& value = block->value;
 
-    for(int i = 0; i < block->value.length(); i++)
+    for(size_t i = 0; i < value.length(); i++)
     {
-        std::string c = block->value.substr(i,1);
+        char c = value[i];
 
-        if(c.compare("(")==0)
+        if(c=='(')
         {
             in_scope = true;
-            arg = "";
+            arg.clear();
             vi = 0;
             v[0] = 0;
             v[1] = 0;
             v[2] = 0;
         }
-        else if(c.compare(")")==0)
+        else if(c==')')
         {
             in_scope = false;
 
@@ -1031,10 +1034,10 @@ void getPoints3f(std::vector<an8_point3f>* points, an8_file_block* block)
             p.z = v[2];
             points->push_back(p);
         }
-        else if(c.compare(" ")==0 && in_scope)
+        else if(c==' ' && in_scope)
         {
             v[vi] = atof(arg.c_str());
-            arg = "";
+            arg.clear();
             vi++;
         }
         else
@@ -1047,25 +1050,27 @@ void getPoints4f(std::vector<an8_point4f>* points, an8_file_block* block)
 {
     double v[4];
     int vi = 0;
-    std::string arg = "";
+    std::string arg;
+    arg.reserve(32);
 
     bool in_scope = false;
+    const std::string& value = block->value;
 
-    for(int i = 0; i < block->value.length(); i++)
+    for(size_t i = 0; i < value.length(); i++)
     {
-        std::string c = block->value.substr(i,1);
+        char c = value[i];
 
-        if(c.compare("(")==0)
+        if(c=='(')
         {
             in_scope = true;
-            arg = "";
+            arg.clear();
             vi = 0;
             v[0] = 0;
             v[1] = 0;
             v[2] = 0;
             v[3] = 0;
         }
-        else if(c.compare(")")==0)
+        else if(c==')')
         {
             in_scope = false;
 
@@ -1081,10 +1086,10 @@ void getPoints4f(std::vector<an8_point4f>* points, an8_file_block* block)
             p.w = v[3];
             points->push_back(p);
         }
-        else if(c.compare(" ")==0 && in_scope)
+        else if(c==' ' && in_scope)
         {
             v[vi] = atof(arg.c_str());
-            arg = "";
+            arg.clear();
             vi++;
         }
         else
@@ -1097,25 +1102,27 @@ void getEdges(std::vector<an8_edge>* edges, an8_file_block* block)
 {
     uint32_t v[3];
     int vi = 0;
-    std::string arg = "";
+    std::string arg;
+    arg.reserve(16);
 
     bool in_scope = false;
+    const std::string& value = block->value;
 
-    for(int i = 0; i < block->value.length(); i++)
+    for(size_t i = 0; i < value.length(); i++)
     {
-        std::string c = block->value.substr(i,1);
+        char c = value[i];
 
-        if(c.compare("(")==0)
+        if(c=='(')
         {
             in_scope = true;
-            arg = "";
+            arg.clear();
             vi = 0;
             v[0] = 0;
             v[1] = 0;
             v[2] = -1; //default edge sharpness
 
         }
-        else if(c.compare(")")==0)
+        else if(c==')')
         {
             in_scope = false;
 
@@ -1127,12 +1134,12 @@ void getEdges(std::vector<an8_edge>* edges, an8_file_block* block)
             e.sharpness = v[2];
             edges->push_back(e);
 
-            arg = "";
+            arg.clear();
         }
-        else if(c.compare(" ")==0 && in_scope)
+        else if(c==' ' && in_scope)
         {
             v[vi] = atoi(arg.c_str());
-            arg = "";
+            arg.clear();
             vi++;
         }
         else
@@ -1146,23 +1153,25 @@ void getUV(std::vector<an8_uv>* texcoords, an8_file_block* block)
 {
     double v[2];
     int vi = 0;
-    std::string arg = "";
+    std::string arg;
+    arg.reserve(16);
 
     bool in_scope = false;
+    const std::string& value = block->value;
 
-    for(int i = 0; i < block->value.length(); i++)
+    for(size_t i = 0; i < value.length(); i++)
     {
-        std::string c = block->value.substr(i,1);
+        char c = value[i];
 
-        if(c.compare("(")==0)
+        if(c=='(')
         {
             in_scope = true;
-            arg = "";
+            arg.clear();
             vi = 0;
             v[0] = 0;
             v[1] = 0;
         }
-        else if(c.compare(")")==0)
+        else if(c==')')
         {
             in_scope = false;
 
@@ -1176,10 +1185,10 @@ void getUV(std::vector<an8_uv>* texcoords, an8_file_block* block)
             t.v = v[1];
             texcoords->push_back(t);
         }
-        else if(c.compare(" ")==0 && in_scope)
+        else if(c==' ' && in_scope)
         {
             v[vi] = atof(arg.c_str());
-            arg = "";
+            arg.clear();
             vi++;
         }
         else
@@ -1192,23 +1201,25 @@ void getPoints2i(std::vector<an8_point2i>* points, an8_file_block* block)
 {
     int32_t v[2];
     int vi = 0;
-    std::string arg = "";
+    std::string arg;
+    arg.reserve(16);
 
     bool in_scope = false;
+    const std::string& value = block->value;
 
-    for(int i = 0; i < block->value.length(); i++)
+    for(size_t i = 0; i < value.length(); i++)
     {
-        std::string c = block->value.substr(i,1);
+        char c = value[i];
 
-        if(c.compare("(")==0)
+        if(c=='(')
         {
             in_scope = true;
-            arg = "";
+            arg.clear();
             vi = 0;
             v[0] = 0;
             v[1] = 0;
         }
-        else if(c.compare(")")==0)
+        else if(c==')')
         {
             in_scope = false;
 
@@ -1222,10 +1233,10 @@ void getPoints2i(std::vector<an8_point2i>* points, an8_file_block* block)
             p.y = v[1];
             points->push_back(p);
         }
-        else if(c.compare(" ")==0 && in_scope)
+        else if(c==' ' && in_scope)
         {
             v[vi] = atoi(arg.c_str());
-            arg = "";
+            arg.clear();
             vi++;
         }
         else
@@ -1253,11 +1264,13 @@ void getFaces(std::vector<an8_facedata>* faces, an8_file_block* block)
 
     bool flag_set = false;
 
-    for(int i = 0; i < block->value.length(); i++)
-    {
-        std::string c = block->value.substr(i,1);
+    const std::string& value = block->value;
 
-        if(c.compare("(")==0)
+    for(size_t i = 0; i < value.length(); i++)
+    {
+        char c = value[i];
+
+        if(c=='(')
         {
             if(in_pdata)
             {
@@ -1271,7 +1284,7 @@ void getFaces(std::vector<an8_facedata>* faces, an8_file_block* block)
             else
                 in_pdata = true;
         }
-        else if(c.compare(")")==0)
+        else if(c==')')
         {
             if(in_scope)
             {
@@ -1289,7 +1302,7 @@ void getFaces(std::vector<an8_facedata>* faces, an8_file_block* block)
 
                 if(i > 0)
                 {
-                    if(block->value.substr(i-1,1).compare(" ")!=0) //if the last character was not space then we need to read the last arg
+                    if(value[i-1] != ' ') //if the last character was not space then we need to read the last arg
                     {
                         v[vi] = atoi(arg.c_str());
                         vi++;
@@ -1362,12 +1375,15 @@ void getFaces(std::vector<an8_facedata>* faces, an8_file_block* block)
                 arg = "";
             }
         }
-        else if(c.compare(" ")==0 && trim(arg).compare("")!=0)
+        else if(c==' ')
         {
+            if(arg.empty())
+                continue;
+
             if(in_pdata && in_scope)
             {
                 v[vi] = atoi(arg.c_str());
-                arg = "";
+                arg.clear();
                 vi++;
             }
             else if(!in_pdata)
@@ -1376,7 +1392,7 @@ void getFaces(std::vector<an8_facedata>* faces, an8_file_block* block)
                     continue;
 
                 f_data[fi] = atoi(arg.c_str());
-                arg = "";
+                arg.clear();
                 fi++;
             }
         }
@@ -1451,89 +1467,79 @@ void getMesh(an8_mesh* mesh, an8_file_block* block)
 
 }
 
+static void an8_flush_weight_arg(std::string& arg, int& arg_num, an8_boneWeight& bone_weight, an8_vertexWeight& vert_weight)
+{
+    if(arg.empty())
+        return;
+
+    if(arg_num==0)
+    {
+        // vertex count; not used
+    }
+    else if( (arg_num % 2) > 0)
+        bone_weight.bone_index = atoi(arg.c_str());
+    else
+    {
+        bone_weight.weight = atof(arg.c_str());
+        vert_weight.boneWeight.push_back(bone_weight);
+    }
+
+    arg.clear();
+    arg_num++;
+}
+
 void getWeights(an8_meshWeights* meshWeight, an8_file_block* block)
 {
-    std::string value = block->value;
     meshWeight->name = block->obj_name;
 
-    //cout << "Name: " << meshWeight->name << endl;
-    //cout << "GET Weights: " << value << endl << endl;
+    const std::string& value = block->value;
 
     int p_scope = 0;
-    std::string vertex_value = "";
+    int arg_num = 0;
+    bool has_data = false;
+    std::string arg;
+    arg.reserve(32);
+    an8_boneWeight bone_weight;
+    an8_vertexWeight vert_weight;
 
-    for(int i = 0; i < value.length(); i++)
+    for(size_t i = 0; i < value.length(); i++)
     {
-        std::string c = value.substr(i,1);
+        char c = value[i];
 
-        if(c.compare("(")==0)
+        if(c=='(')
         {
             p_scope++;
+            if(p_scope == 1)
+            {
+                arg.clear();
+                arg_num = 0;
+                has_data = false;
+                vert_weight.boneWeight.clear();
+            }
+            else
+                an8_flush_weight_arg(arg, arg_num, bone_weight, vert_weight);
         }
-        else if(c.compare(")")==0)
+        else if(c==')')
         {
             p_scope--;
+            if(p_scope == 0)
+            {
+                an8_flush_weight_arg(arg, arg_num, bone_weight, vert_weight);
+                if(has_data)
+                    meshWeight->vertexWeight.push_back(vert_weight);
+            }
+            else if(p_scope > 0)
+                an8_flush_weight_arg(arg, arg_num, bone_weight, vert_weight);
         }
         else if(p_scope > 0)
         {
-            vertex_value += c;
-        }
-
-        if(p_scope==0 && vertex_value.length() > 0)
-        {
-            vertex_value = str_replace(vertex_value, "(", " ");
-            vertex_value = str_replace(vertex_value, ")", " ");
-            vertex_value += " ";
-
-            int numVertices = 0;
-            an8_boneWeight bone_weight;
-            an8_vertexWeight vert_weight;
-
-            int arg_num = 0;
-            std::string arg = "";
-
-            for(int n = 0; n < vertex_value.length(); n++)
+            if(c==' ')
+                an8_flush_weight_arg(arg, arg_num, bone_weight, vert_weight);
+            else
             {
-                c = vertex_value.substr(n, 1);
-
-                if(c.compare(" ") == 0)
-                {
-                    if(arg.length()==0)
-                        continue;
-
-                    if(arg_num==0)
-                        numVertices = atoi(arg.c_str());
-                    else if( (arg_num % 2) > 0)
-                        bone_weight.bone_index = atoi(arg.c_str());
-                    else
-                    {
-                        bone_weight.weight = atof(arg.c_str());
-                        vert_weight.boneWeight.push_back(bone_weight);
-                    }
-
-                    arg = "";
-                    arg_num++;
-                }
-                else
-                    arg += c;
-
+                arg += c;
+                has_data = true;
             }
-
-            int n_index = meshWeight->vertexWeight.size();
-            meshWeight->vertexWeight.push_back(vert_weight);
-
-            /*
-            if(meshWeight->name.compare("mesh01x")==0)
-            {
-                cout << "---------Vertex: " << n_index << " --> " << vertex_value << endl << endl;
-                for(int n = 0; n < meshWeight->vertexWeight[n_index].boneWeight.size(); n++)
-                {
-                    cout << "bone: " << meshWeight->vertexWeight[n_index].boneWeight[n].bone_index << endl;
-                    cout << "weight: " << meshWeight->vertexWeight[n_index].boneWeight[n].weight << endl << endl;
-                }
-            }
-            */
-            vertex_value = "";
         }
     }
 
@@ -1565,6 +1571,7 @@ void getNamedObject(an8_namedobject* named_object, an8_file_block* block)
     named_object->pivot.orientation.y = 0;
     named_object->pivot.orientation.z = 0;
     named_object->pivot.orientation.w = 0;
+    named_object->scale = 1.0;
 
     for(int i = 0; i < block->block.size(); i++)
     {
@@ -1593,6 +1600,10 @@ void getNamedObject(an8_namedobject* named_object, an8_file_block* block)
             getSurface(&mat, c_block);
             named_object->material = mat;
         }
+        else if(c_block->name.compare("scale")==0)
+        {
+            named_object->scale = atof(c_block->value.c_str());
+        }
         else if(c_block->name.compare("weightedby")==0)
         {
             an8_weightedBy wb;
@@ -1620,26 +1631,26 @@ void getComponent(std::vector<an8_component>* component_list, an8_file_block* bl
         c_block = &block->block[i];
         if(c_block->name.compare("mesh")==0)
         {
-            an8_mesh mesh;
-            mesh.base.origin.x = 0;
-            mesh.base.origin.y = 0;
-            mesh.base.origin.z = 0;
-            mesh.base.orientation.x = 0;
-            mesh.base.orientation.y = 0;
-            mesh.base.orientation.z = 0;
-            mesh.base.orientation.w = 0;
-
-            getMesh(&mesh, c_block);
-
-            an8_component component;
-            component.mesh = mesh;
+            component_list->push_back(an8_component());
+            an8_component& component = component_list->back();
             component.type = AN8_COMPONENT_TYPE_MESH;
 
-            component_list->push_back(component);
+            component.mesh.base.origin.x = 0;
+            component.mesh.base.origin.y = 0;
+            component.mesh.base.origin.z = 0;
+            component.mesh.base.orientation.x = 0;
+            component.mesh.base.orientation.y = 0;
+            component.mesh.base.orientation.z = 0;
+            component.mesh.base.orientation.w = 0;
+
+            getMesh(&component.mesh, c_block);
         }
         else if(c_block->name.compare("namedobject")==0)
         {
-            an8_namedobject named_object;
+            component_list->push_back(an8_component());
+            an8_component& component = component_list->back();
+            component.type = AN8_COMPONENT_TYPE_NAMEDOBJECT;
+            an8_namedobject& named_object = component.named_object;
 
             getNamedObject(&named_object, c_block);
 
@@ -1663,13 +1674,6 @@ void getComponent(std::vector<an8_component>* component_list, an8_file_block* bl
             cout << endl << endl;
             #endif // AN8_DEBUG
 
-            an8_component component;
-            component.named_object = named_object;
-            component.type = AN8_COMPONENT_TYPE_NAMEDOBJECT;
-
-            component_list->push_back(component);
-
-
         }
     }
 
@@ -1686,17 +1690,18 @@ void getObject(an8_project* project, an8_file_block* block)
         c_block = &block->block[i];
         if(c_block->name.compare("object")==0)
         {
-            an8_object obj;
+            project->objects.push_back(an8_object());
+            an8_object& obj = project->objects.back();
             obj.name = c_block->obj_name;
             getMaterial(&obj, c_block); //std::cout << "obj[" << obj.name << "] -> " << obj.material.size() << std::endl;
             getComponent(&obj.component, c_block);
 
             //set mesh materials from object material list here
-            for(int c_index = 0; c_index < obj.component.size(); c_index++)
+            for(int c_index = 0; c_index < (int)obj.component.size(); c_index++)
             {
                 if(obj.component[c_index].type == AN8_COMPONENT_TYPE_MESH)
                 {
-                    for(int mat_index = 0; mat_index < obj.material.size(); mat_index++)
+                    for(int mat_index = 0; mat_index < (int)obj.material.size(); mat_index++)
                     {
                         if(obj.component[c_index].mesh.material.name.compare(obj.material[mat_index].name)==0)
                             obj.component[c_index].mesh.material = obj.material[mat_index];
@@ -1705,8 +1710,6 @@ void getObject(an8_project* project, an8_file_block* block)
             }
 
             //------------------------------------------------
-
-            project->objects.push_back(obj);
         }
     }
 
@@ -1834,7 +1837,7 @@ int getBone(an8_bone* bone, an8_file_block* block)
 
     for(int i = 0; i < bone->component.size(); i++)
     {
-        if(bone->component[i].type = AN8_COMPONENT_TYPE_NAMEDOBJECT)
+        if(bone->component[i].type == AN8_COMPONENT_TYPE_NAMEDOBJECT)
         {
             if(bone->component[i].named_object.meshWeights.size() > 0)
             {
@@ -1850,12 +1853,10 @@ int getBone(an8_bone* bone, an8_file_block* block)
 
         if(c_block->name.compare("bone")==0)
         {
-            an8_bone sub_bone;
+            bone->bone.push_back(an8_bone());
 
-            if(getBone(&sub_bone, c_block) > 0)
+            if(getBone(&bone->bone.back(), c_block) > 0)
                 ret_val = 1;
-
-            bone->bone.push_back(sub_bone);
         }
         else if(c_block->name.compare("length")==0)
         {
@@ -1921,27 +1922,23 @@ void getFigure(an8_project* project, an8_file_block* block)
             //cout << "figure_name = " << c_block->obj_name << endl;
             #endif // AN8_DEBUG
 
-            an8_figure figure;
+            project->figures.push_back(an8_figure());
+            an8_figure& figure = project->figures.back();
             figure.name = c_block->obj_name;
             figure.useWeights = false;
             getMaterial(&figure, c_block);
 
-            an8_bone root_bone;
             an8_file_block* c2_block;
 
-            for(int i = 0; i < c_block->block.size(); i++)
+            for(int i = 0; i < (int)c_block->block.size(); i++)
             {
                 c2_block = &c_block->block[i];
                 if(c2_block->name.compare("bone")==0)
                 {
-                    figure.useWeights = (bool)getBone(&root_bone, c2_block);
+                    figure.useWeights = (bool)getBone(&figure.bone, c2_block);
                     break;
                 }
             }
-
-            figure.bone = root_bone;
-
-            project->figures.push_back(figure);
 
         }
 
@@ -1968,11 +1965,11 @@ void getFloatKey(an8_floatkey* key, an8_file_block* block)
     else
         key->mod_string = "";
 
-    for(int i = 0; i < value.length(); i++)
+    for(size_t i = 0; i < value.length(); i++)
     {
-        std::string c = value.substr(i,1);
+        char c = value[i];
 
-        if(c.compare(" ")==0)
+        if(c==' ')
         {
             switch(key_index)
             {
@@ -1983,7 +1980,7 @@ void getFloatKey(an8_floatkey* key, an8_file_block* block)
                     key->value = atof(c_arg.c_str());
                     break;
             }
-            c_arg = "";
+            c_arg.clear();
             key_index++;
         }
         else
@@ -2022,11 +2019,11 @@ void getPointKey(an8_pointkey* key, an8_file_block* block)
     }
 
 
-    for(int i = 0; i < value.length(); i++)
+    for(size_t i = 0; i < value.length(); i++)
     {
-        std::string c = value.substr(i,1);
+        char c = value[i];
 
-        if(c.compare(" ")==0)
+        if(c==' ')
         {
             key->frame_index = atoi(c_arg.c_str());
             break;
@@ -2065,11 +2062,11 @@ void getQKey(an8_qkey* key, an8_file_block* block)
     }
 
 
-    for(int i = 0; i < value.length(); i++)
+    for(size_t i = 0; i < value.length(); i++)
     {
-        std::string c = value.substr(i,1);
+        char c = value[i];
 
-        if(c.compare(" ")==0)
+        if(c==' ')
         {
             key->frame_index = atoi(c_arg.c_str());
             break;
@@ -2101,11 +2098,11 @@ void getBooleanKey(an8_booleankey* key, an8_file_block* block)
     else
         key->mod_string = "";
 
-    for(int i = 0; i < value.length(); i++)
+    for(size_t i = 0; i < value.length(); i++)
     {
-        std::string c = value.substr(i,1);
+        char c = value[i];
 
-        if(c.compare(" ")==0)
+        if(c==' ')
         {
             switch(key_index)
             {
@@ -2117,7 +2114,7 @@ void getBooleanKey(an8_booleankey* key, an8_file_block* block)
                     key->value = atoi(c_arg.c_str()) == 0 ? false : true;
                     break;
             }
-            c_arg = "";
+            c_arg.clear();
             key_index++;
         }
         else
@@ -2705,6 +2702,28 @@ void getScene(an8_project* project, an8_file_block* block)
 
 }
 
+
+void getEnvironment(an8_project* project, an8_file_block* block)
+{
+    if(!block || block->block.size() == 0)
+        return;
+
+    for(int i = 0; i < block->block.size(); i++)
+    {
+        an8_file_block* c_block = &block->block[i];
+        if(c_block->name.compare("environment")==0)
+        {
+            for(int j = 0; j < c_block->block.size(); j++)
+            {
+                if(c_block->block[j].name.compare("framerate")==0)
+                    project->environment.framerate = atoi(c_block->block[j].value.c_str());
+            }
+            break;
+        }
+    }
+}
+
+
 int an8_fileExists(std::string tgt_file)
 {
     std::ifstream infile(tgt_file.c_str());
@@ -2750,24 +2769,23 @@ an8_project loadAN8(std::string an8_project_file)
 
 	project.exists = true;
 
+    project.environment.framerate = 25;
+
     int an8_file_scope = 0;
     std::string an8_file_content;
 
-    // Read File
+    // Read File in large chunks instead of one byte (and one string) at a time
     SDL_RWops* rw_file = SDL_RWFromFile(an8_project_file.c_str(), "r");
 
-    std::string f_line = "";
-
-    bool rw_eof = false;
-
-    while( !rw_eof )
+    if(rw_file)
     {
-        f_line = an8_fileReadLine(rw_file, &rw_eof);
+        char read_buf[65536];
+        size_t nread = 0;
+        while((nread = SDL_RWread(rw_file, read_buf, 1, sizeof(read_buf))) > 0)
+            an8_file_content.append(read_buf, nread);
 
-        an8_file_content += f_line + "\n";
+        SDL_RWclose(rw_file);
     }
-
-    SDL_RWclose(rw_file);
     // End Read File
 
 
@@ -2787,37 +2805,37 @@ an8_project loadAN8(std::string an8_project_file)
     std::string value2 = "";
     std::string value3 = "";
 
-    for(int i = 0; i < an8_file_content.length(); i++)
-    {
-        std::string c = an8_file_content.substr(i,1);
-        std::string start_comment = an8_file_content.substr(i,2);
+    const int content_length = (int)an8_file_content.length();
+    token.reserve(256);
+    value2.reserve(1024);
 
-        if(c.compare("\n")==0 || c.compare("\r")==0)
+    for(int i = 0; i < content_length; i++)
+    {
+        char c = an8_file_content[i];
+
+        if(c=='\n' || c=='\r')
             continue;
-        else if(c.compare("\"")==0)
+        else if(c=='\"')
         {
-            std::string value = an8_file_content.substr(i+1);
-            int close_str = value.find_first_of("\"");
-            value = value.substr(0, close_str);
+            size_t close_pos = an8_file_content.find('\"', (size_t)i+1);
+            if(close_pos == std::string::npos)
+                close_pos = (size_t)content_length;
+            std::string value = an8_file_content.substr(i+1, close_pos - (i+1));
             c_block->obj_name = value;
-            i += close_str+1;
+            i = (int)close_pos;
             c_block->value3 += "\"" + value + "\" ";
             continue;
         }
-        else if(start_comment.compare("/*")==0)
+        else if(c=='/' && i+1 < content_length && an8_file_content[i+1]=='*')
         {
-            bool end_comment = false;
-            for(; i < an8_file_content.length(); i++)
-            {
-                if(end_comment)
-                    break;
-
-                if(an8_file_content.substr(i,2).compare("*/")==0)
-                    end_comment = true;
-            }
+            size_t end_pos = an8_file_content.find("*/", (size_t)i+2);
+            if(end_pos == std::string::npos)
+                i = content_length-1;
+            else
+                i = (int)end_pos + 1;
             continue;
         }
-        else if(c.compare("{")==0)
+        else if(c=='{')
         {
             value2_stack.push(value2);
             value2 = "";
@@ -2840,7 +2858,7 @@ an8_project loadAN8(std::string an8_project_file)
             token = "";
             curly_scope++;
         }
-        else if(c.compare("}")==0)
+        else if(c=='}')
         {
             c_block->value = trim(token);
 
@@ -2875,6 +2893,7 @@ an8_project loadAN8(std::string an8_project_file)
     }
 
     getHeader(&project, &block);
+    getEnvironment(&project, &block);
     getObject(&project, &block);
     getFigure(&project, &block);
     getSequence(&project, &block);
@@ -2898,9 +2917,6 @@ using namespace scene;
 using namespace video;
 using namespace io;
 using namespace gui;
-
-an8_meshbuffer_data tmp_meshbuffer_data;
-
 
 bool getAN8Figure(an8::an8_project* p, std::string figure_name, an8::an8_figure* figure)
 {
@@ -2928,520 +2944,191 @@ bool getAN8Object(an8::an8_project* p, std::string obj_name, an8::an8_object* ob
     return false;
 }
 
-//get all the mesh components of an object
-void getAN8MeshList(an8::an8_project* p, std::vector<an8::an8_component>* componentList, std::vector<an8::an8_mesh>* meshList, an8::an8_irr_joint_data* joint_data)
+static const an8_figure* an8_find_figure(const an8::an8_project* p, const std::string& figure_name)
 {
-    for(int c_index = 0; c_index < componentList->size(); c_index++)
+    for(int i = 0; i < (int)p->figures.size(); i++)
     {
-        an8::an8_component c = (*componentList)[c_index];
-
-        if(c.type == AN8_COMPONENT_TYPE_MESH)
-        {
-            int current_namedobject_index = joint_data->namedobject.size()-1;
-            if(current_namedobject_index >= 0)
-                joint_data->namedobject[current_namedobject_index].meshList_index.push_back(meshList->size()); //store the index being pushed
-            else
-                std::cout << "No named object to add mesh index to" << std::endl;
-
-            an8::an8_mesh mesh = c.mesh;
-            meshList->push_back(mesh);
-        }
-        else if(c.type == AN8_COMPONENT_TYPE_NAMEDOBJECT)
-        {
-            joint_data->namedobject.push_back(c.named_object);
-
-            an8::an8_object obj;
-            getAN8Object(p, c.named_object.name, &obj);
-            getAN8MeshList(p, &obj.component, meshList, joint_data);
-        }
-    }
-}
-
-
-irr::core::matrix4 rotateAxesXYZToEuler(const irr::core::vector3df& oldRotation, const irr::core::vector3df& rotationAngles, bool useLocalAxes)
-{
-    irr::core::matrix4 transformation;
-    transformation.setRotationDegrees(oldRotation);
-    irr::core::vector3df axisX(1,0,0), axisY(0,1,0), axisZ(0,0,1);
-    irr::core::matrix4 matRotX, matRotY, matRotZ;
-
-    if ( useLocalAxes )
-    {
-        transformation.rotateVect(axisX);
-        transformation.rotateVect(axisY);
-        transformation.rotateVect(axisZ);
-    }
-
-    matRotX.setRotationAxisRadians(rotationAngles.X*irr::core::DEGTORAD, axisX);
-    matRotY.setRotationAxisRadians(rotationAngles.Y*irr::core::DEGTORAD, axisY);
-    matRotZ.setRotationAxisRadians(rotationAngles.Z*irr::core::DEGTORAD, axisZ);
-
-    irr::core::matrix4 newTransform = matRotZ * matRotY * matRotX * transformation;
-    return newTransform;
-}
-
-
-double rc_Interpolate(double min_a, double max_a, double mid_a, double min_b, double max_b)
-{
-	return ( (mid_a-min_a)/(max_a-min_a)) * (max_b-min_b) + min_b;
-}
-
-double rc_Abs(double n)
-{
-    if(n < 0)
-        return (n*-1);
-    return n;
-}
-
-bool quat_isZero(irr::core::quaternion q)
-{
-	if(q.X == 0 && q.Y == 0 && q.Z == 0 && q.W == 0)
-		return true;
-
-	return false;
-}
-
-irr::f32 an8_calculate_figure_transform(video::S3DVertex* vertex, an8::an8_irr_joint_data* joint_data, int vert_index, bool useWeights)
-{
-    if(!joint_data)
-        return 0;
-
-    an8::an8_namedobject* namedobject = &joint_data->namedobject[joint_data->namedobject_index];
-
-    //previous node position is px, py, pz
-	//px = parent_x : py = parent_y : pz = parent_z
-	scene::ISkinnedMesh::SJoint* pjoint = joint_data->joint;
-
-	if( (!pjoint) || (!joint_data->parent_joint) )
-    {
-        return 0;
-    }
-
-
-
-	core::vector3df v_out= vertex->Pos;
-
-	core::matrix4 transform_matrix = pjoint->GlobalMatrix;
-
-	core::vector3df translate_vector = transform_matrix.getTranslation();
-
-	//-----------namedobject transformations-----------------------------
-	core::vector3df namedobject_translate_vector;
-
-	namedobject_translate_vector.X = namedobject->base.origin.x;
-	namedobject_translate_vector.Y = namedobject->base.origin.y;
-	namedobject_translate_vector.Z = namedobject->base.origin.z;
-
-	core::quaternion q(namedobject->base.orientation.x,
-                       namedobject->base.orientation.y,
-                       namedobject->base.orientation.z,
-                       namedobject->base.orientation.w);
-    core::vector3df namedobject_rotate_vector;
-    q.toEuler(namedobject_rotate_vector);
-
-    core::matrix4 namedobject_matrix;
-    namedobject_matrix.setTranslation(namedobject_translate_vector);
-    namedobject_matrix *= (quat_isZero(q) ? irr::core::IdentityMatrix : q.getMatrix());
-    //--------------------------------------------------------------------
-
-
-	transform_matrix.setTranslation(translate_vector);
-
-	transform_matrix *= namedobject_matrix;
-
-	transform_matrix.transformVect(vertex->Pos);
-
-
-
-	//----------calculate weights----------------------------------
-
-
-	//transform the vertex to its namedobject orientation
-	// NOTE: In this orientation, the joint is pointing straight up so its much easier to check where the vertex is in the influence area
-	core::matrix4 joint_transform_matrix = joint_data->GlobalMatrix;
-
-	core::matrix4 jm;
-
-    joint_transform_matrix.getInverse(jm);
-
-	namedobject_matrix.transformVect(v_out);
-
-	v_out = v_out - joint_data->bone.pos;
-	jm.transformVect(v_out);
-
-	core::vector3df parent_translate_vector(0, joint_data->parent_length, 0);
-
-
-
-
-	bool has_weight_object = false;
-
-	for(int i = 0; i < joint_data->bone.component.size(); i++)
-    {
-        if(joint_data->bone.component[i].type == AN8_COMPONENT_TYPE_NAMEDOBJECT)
-        {
-            if(joint_data->bone.component[i].named_object.meshWeights.size() > 0)
-            {
-                if(joint_data->bone.component[i].named_object.meshWeights[0].vertexWeight.size() > vert_index)
-                {
-                    if(joint_data->bone.component[i].named_object.meshWeights[0].vertexWeight[vert_index].boneWeight.size() > 0)
-                    {
-                        //std::cout << "Vert Weight: " << joint_data->bone.component[i].named_object.meshWeights[0].vertexWeight[vert_index].boneWeight[0].weight << std::endl;
-                        return joint_data->bone.component[i].named_object.meshWeights[0].vertexWeight[vert_index].boneWeight[0].weight;
-                    }
-                }
-            }
-        }
-    }
-
-
-    //Anim8or weight capsule (NOTE: I call it a capsule but one end can have a larger radius than the other)
-    irr::f32 center0 = joint_data->bone.influence.center0;
-	irr::f32 inRadius0 = joint_data->bone.influence.inRadius0;
-	irr::f32 outRadius0 = joint_data->bone.influence.outRadius0;
-
-	irr::f32 center1 = joint_data->bone.influence.center1;
-	irr::f32 inRadius1 = joint_data->bone.influence.inRadius1;
-	irr::f32 outRadius1 = joint_data->bone.influence.outRadius1;
-
-
-	core::vector3df tvec(0,joint_data->bone.length,0);
-
-	core::vector3df c0_vec(0, tvec.Y * center0, 0);
-	core::vector3df c1_vec(0, tvec.Y * center1, 0);
-
-	double dist_from_center = 0;
-
-	double weight = 0;
-
-	if( v_out.Y < c0_vec.Y ) // Then 'Point is below bottom part of cone area
-    {
-        dist_from_center = v_out.getDistanceFrom( c0_vec );
-
-		if(dist_from_center > outRadius0)
-        {
-			weight = 0;
-        }
-		else if(dist_from_center <= inRadius0)
-        {
-            weight = 1;
-        }
-        else
-		{
-		    weight = rc_Interpolate( inRadius0, outRadius0, dist_from_center, 1, 0);
-		}
-    }
-	else if( v_out.Y > c1_vec.Y ) // Then 'Point is above top part of cone area
-    {
-        dist_from_center = v_out.getDistanceFrom( c1_vec );
-
-		if(dist_from_center > outRadius1) // Then
-        {
-            weight = 0;
-        }
-		else if(dist_from_center <= inRadius1) // Then
-        {
-            weight = 1;
-        }
-        else
-		{
-		    weight = rc_Interpolate( inRadius1, outRadius1, dist_from_center, 1, 0);
-		}
-    }
-	else
-    {
-		dist_from_center = v_out.getDistanceFrom(core::vector3df(0,v_out.Y,0));
-
-		double inRadius2 = rc_Interpolate( c0_vec.Y, c1_vec.Y, v_out.Y, inRadius0, inRadius1);
-		double outRadius2 = rc_Interpolate( c0_vec.Y, c1_vec.Y, v_out.Y, outRadius0, outRadius1);
-
-		if(dist_from_center > outRadius2) // Then
-        {
-			weight = 0;
-        }
-		else if(dist_from_center <= inRadius2) // Then
-        {
-            weight = 1;
-        }
-        else
-        {
-            weight = rc_Interpolate( inRadius2, outRadius2, dist_from_center, 1, 0);
-        }
-    }
-
-
-    if(joint_data->namedobject[joint_data->namedobject_index].base_bone.compare(joint_data->bone.name)==0)
-        weight = 0.001;
-
-	return weight;
-}
-
-std::string rc_replace(std::string src, std::string tgt, std::string rpc)
-{
-    if(tgt.length()==0)
-        return src;
-    size_t found_inc = rpc.length() > 0 ? rpc.length() : 1;
-    size_t found = 0;
-    found = src.find(tgt);
-    while( found != std::string::npos && found < src.length())
-    {
-        src = src.substr(0,found) + rpc + src.substr(found + tgt.length());
-        found = src.find(tgt,found+found_inc);
-    }
-    return src;
-}
-
-an8::an8_irr_joint_data* getJointData(an8::an8_project* p, int scene_index, int element_index, int controller_index, std::string* controller_axis)
-{
-    if(!p)
-        return NULL;
-
-    if(scene_index >= p->scenes.size())
-        return NULL;
-
-    an8::an8_scene* a_scene = &p->scenes[scene_index];
-
-    if(element_index >= a_scene->elements.size())
-        return NULL;
-
-    an8::an8_element* a_element = &a_scene->elements[element_index];
-
-    if(controller_index >= a_element->controller.size())
-        return NULL;
-
-    an8::an8_controller* a_controller = &a_element->controller[controller_index];
-    an8::an8_track a_track = a_controller->track;
-
-    std::string bone_name = rc_replace(a_controller->name, "joint.", "");
-
-    if(bone_name.length() > 2)
-    {
-        controller_axis[0] = bone_name.substr(bone_name.length()-1,1);
-        bone_name = bone_name.substr(0, bone_name.length()-2);
-    }
-    else
-        return NULL;
-
-    an8::an8_figure* a_figure = NULL;
-    an8::an8_bone* bone = NULL;
-
-
-    //look for the joint with the bone associated with the controller parameter
-    for(int figure_index = 0; figure_index < p->figures.size(); figure_index++)
-    {
-        a_figure = &p->figures[figure_index];
-
-        for(int joint_data_index = 0; joint_data_index < p->irr_joint_data.size(); joint_data_index++)
-        {
-            an8::an8_irr_joint_data* joint_data = &p->irr_joint_data[joint_data_index];
-
-            if(joint_data)
-            {
-                if(joint_data->bone.name.compare(bone_name)==0)
-                {
-                    return joint_data;
-                }
-            }
-
-        }
+        if(p->figures[i].name.compare(figure_name)==0)
+            return &p->figures[i];
     }
     return NULL;
 }
 
-//This struct will be used in an8_addKeys to hold each key since all of them have to be added to the frame at the same time
-struct an8_rotation_key
+static const an8_object* an8_find_object(const an8::an8_project* p, const std::string& obj_name)
 {
-    int32_t frame;
-    std::string axis;
-    std::string bone_name;
-    irr::scene::ISkinnedMesh::SJoint* joint;
-    double angle;
+    for(int i = 0; i < (int)p->objects.size(); i++)
+    {
+        if(p->objects[i].name.compare(obj_name)==0)
+            return &p->objects[i];
+    }
+    return NULL;
+}
+
+
+//----------------------------------------------------------------------------
+// Quaternion / matrix helpers
+//
+// Anim8or and Irrlicht use coordinate systems with opposite handedness.
+// To avoid a mirror image, the X axis is negated for all positions.  A
+// reflection on X changes a rotation quaternion (x,y,z,w) into (x,-y,-z,w).
+// Anim8or's rotation quaternions are standard (x,y,z,w) quaternions.
+// an8_quat_matrix() builds the same rotation matrix as
+// irr::core::quaternion::getMatrix(), that is, matrix.transformVect(v)
+// rotates v by the quaternion.
+//----------------------------------------------------------------------------
+
+struct an8_quat
+{
+    double x, y, z, w;
 };
 
-int an8_addKeys(an8::an8_project* p, scene::ISkinnedMesh* AnimatedMesh, int scene_index, int element_index)
+static an8_quat an8_quat_identity()
 {
-    an8::an8_element* element = &p->scenes[scene_index].elements[element_index];
-
-    if(element->element_type != ELEMENT_TYPE_FIGURE)
-        return 0;
-
-    an8::an8_irr_joint_data* joint_data = NULL;
-    an8::an8_pointkey a_pkey;
-    an8::an8_floatkey a_fkey;
-
-
-    //store all the rotation keys so that all the keys for a frame for a given bone can be added at the same time
-    std::vector< an8_rotation_key > bone_key;
-
-
-    for(int controller_index = 0; controller_index < element->controller.size(); controller_index++ )
-    {
-        an8::an8_controller* controller = &element->controller[controller_index];
-        an8::an8_track* track = &controller->track;
-
-        if(track->track_type == TRACK_TYPE_FLOAT && controller->name.substr(0,5).compare("joint")==0)
-        {
-            std::string c_axis = "N";
-            joint_data = getJointData(p, scene_index, element_index, controller_index, &c_axis);
-
-            if(joint_data == NULL)
-                continue;
-
-            core::matrix4 rm = joint_data->joint->LocalMatrix;
-            core::vector3df v;
-            v = rm.getRotationDegrees();
-
-
-            for(int key_index = 0; key_index < track->floatkey.size(); key_index++)
-            {
-                a_fkey = track->floatkey[key_index];
-
-                an8_rotation_key key;
-                key.bone_name = joint_data->bone.name;
-                key.frame = a_fkey.frame_index;
-                key.joint = joint_data->joint;
-
-                if(c_axis.compare("X")==0)
-                {
-                    key.axis = "X";
-                    key.angle = a_fkey.value;
-                }
-                else if(c_axis.compare("Y")==0)
-                {
-                    key.axis = "Y";
-                    key.angle = a_fkey.value;
-                }
-                else if(c_axis.compare("Z")==0)
-                {
-                    key.axis = "Z";
-                    key.angle = a_fkey.value;
-                }
-
-                bone_key.push_back(key);
-
-            }
-
-        }
-        else if(track->track_type == TRACK_TYPE_POINT && controller->name.compare("position")==0)
-        {
-            //Note: In anim8or, position keys are applied to the entire figure and not each bone so I am applying the position key to the root bone
-            irr::scene::ISkinnedMesh::SJoint *root_joint;
-
-            if(AnimatedMesh->getAllJoints().size() > 0)
-                root_joint = AnimatedMesh->getAllJoints()[0];
-            else
-                continue;
-
-            for(int key_index = 0; key_index < track->pointkey.size(); key_index++)
-            {
-                a_pkey = track->pointkey[key_index];
-                irr::scene::ISkinnedMesh::SPositionKey* pkey = AnimatedMesh->addPositionKey(root_joint);
-
-                pkey->frame = (irr::f32)a_pkey.frame_index;
-                pkey->position.set( a_pkey.value.x, a_pkey.value.y, a_pkey.value.z );
-            }
-
-        }
-        else if(track->track_type == TRACK_TYPE_FLOAT && controller->name.compare("scale")==0)
-        {
-            //Note: In anim8or, position keys are applied to the entire figure and not each bone so I am applying the scale key to the root bone
-            irr::scene::ISkinnedMesh::SJoint *root_joint;
-
-            if(AnimatedMesh->getAllJoints().size() > 0)
-                root_joint = AnimatedMesh->getAllJoints()[0];
-            else
-                continue;
-
-            for(int key_index = 0; key_index < track->floatkey.size(); key_index++)
-            {
-                a_fkey = track->floatkey[key_index];
-                irr::scene::ISkinnedMesh::SScaleKey* skey = AnimatedMesh->addScaleKey(root_joint);
-
-                skey->frame = (irr::f32)a_fkey.frame_index;
-                skey->scale.set( a_fkey.value , a_fkey.value, a_fkey.value );
-            }
-        }
-
-    }
-
-    //loop through bone_key vector
-    core::quaternion rx, ry, rz;
-    bool xset = false;
-    bool yset = false;
-    bool zset = false;
-
-    for(int i = 0; i < bone_key.size(); i++)
-    {
-
-        xset = false;
-        yset = false;
-        zset = false;
-
-        if(bone_key[i].frame < 0)
-            continue;
-
-        int32_t frame = bone_key[i].frame;
-
-        irr::scene::ISkinnedMesh::SRotationKey* rkey = AnimatedMesh->addRotationKey(bone_key[i].joint);
-        rkey->frame = bone_key[i].frame;
-
-        for(int j = i; j < bone_key.size(); j++)
-        {
-            if(bone_key[j].frame == frame &&
-               bone_key[j].bone_name.compare(bone_key[i].bone_name)==0)
-            {
-                if(bone_key[j].axis.compare("X")==0)
-                {
-                    rx.fromAngleAxis( core::degToRad(bone_key[j].angle), core::vector3df(1,0,0) );
-                    xset = true;
-                }
-                else if(bone_key[j].axis.compare("Y")==0)
-                {
-                    ry.fromAngleAxis( core::degToRad(bone_key[j].angle), core::vector3df(0,1,0) );
-                    yset = true;
-                }
-                else if(bone_key[j].axis.compare("Z")==0)
-                {
-                    rz.fromAngleAxis( core::degToRad(bone_key[j].angle), core::vector3df(0,0,1) );
-                    zset = true;
-                }
-                bone_key[j].frame = -1; //prevent this key from being applied again
-            }
-
-            if(xset && yset && zset)
-                break;
-        }
-
-        rkey->rotation = rx*ry*rz;
-
-    }
-
-    return 0;
+    an8_quat q = {0.0, 0.0, 0.0, 1.0};
+    return q;
 }
 
-void outputVec(core::vector3df v)
+static an8_quat an8_quat_from_point4f(const an8_point4f& p)
 {
-    std::cout << "(" << v.X << ", " << v.Y << ", " << v.Z << ") ";
+    an8_quat q = {p.x, p.y, p.z, p.w};
+    // A zero quaternion in the file means "no rotation"
+    if(q.x==0.0 && q.y==0.0 && q.z==0.0 && q.w==0.0)
+        q = an8_quat_identity();
+    return q;
 }
 
-scene::SSkinMeshBuffer* addAN8MeshBuffer(an8::an8_project* p, scene::ISkinnedMesh* AnimatedMesh, an8::an8_mesh mesh)
+// Hamilton product: rotation(a*b) = rotation(a) then rotation(b) for column vectors
+static an8_quat an8_quat_mul(const an8_quat& a, const an8_quat& b)
 {
-    scene::SSkinMeshBuffer* meshBuffer = AnimatedMesh->addMeshBuffer();
+    an8_quat r;
+    r.x = a.w*b.x + a.x*b.w + a.y*b.z - a.z*b.y;
+    r.y = a.w*b.y - a.x*b.z + a.y*b.w + a.z*b.x;
+    r.z = a.w*b.z + a.x*b.y - a.y*b.x + a.z*b.w;
+    r.w = a.w*b.w - a.x*b.x - a.y*b.y - a.z*b.z;
+    return r;
+}
+
+static an8_quat an8_quat_conjugate(const an8_quat& q)
+{
+    an8_quat r = {-q.x, -q.y, -q.z, q.w};
+    return r;
+}
+
+// Rotation in the mirrored (X negated) space
+static an8_quat an8_quat_mirror(const an8_quat& q)
+{
+    an8_quat r = {q.x, -q.y, -q.z, q.w};
+    return r;
+}
+
+static an8_quat an8_quat_from_axis_angle(char axis, double degrees)
+{
+    if(degrees == 0.0)
+        return an8_quat_identity();
+
+    double a = degrees * core::DEGTORAD * 0.5;
+    double s = sin(a);
+    double c = cos(a);
+    an8_quat q = {0.0, 0.0, 0.0, c};
+    if(axis=='X') q.x = s;
+    else if(axis=='Y') q.y = s;
+    else if(axis=='Z') q.z = s;
+    return q;
+}
+
+static core::matrix4 an8_quat_matrix(const an8_quat& q)
+{
+    const double x = q.x, y = q.y, z = q.z, w = q.w;
+    core::matrix4 m;
+    m[0]  = (irr::f32)(1.0 - 2.0*(y*y + z*z));
+    m[1]  = (irr::f32)(2.0*(x*y + z*w));
+    m[2]  = (irr::f32)(2.0*(x*z - y*w));
+    m[3]  = 0.0f;
+    m[4]  = (irr::f32)(2.0*(x*y - z*w));
+    m[5]  = (irr::f32)(1.0 - 2.0*(x*x + z*z));
+    m[6]  = (irr::f32)(2.0*(z*y + x*w));
+    m[7]  = 0.0f;
+    m[8]  = (irr::f32)(2.0*(x*z + y*w));
+    m[9]  = (irr::f32)(2.0*(z*y - x*w));
+    m[10] = (irr::f32)(1.0 - 2.0*(x*x + y*y));
+    m[11] = 0.0f;
+    m[12] = 0.0f;
+    m[13] = 0.0f;
+    m[14] = 0.0f;
+    m[15] = 1.0f;
+    return m;
+}
+
+// Translation * Rotation: rotates around the origin, then translates
+static core::matrix4 an8_trs_matrix(const an8_point4f& orientation, const core::vector3df& translation)
+{
+    core::matrix4 m = an8_quat_matrix(an8_quat_from_point4f(orientation));
+    m.setTranslation(translation);
+    return m;
+}
+
+static core::matrix4 an8_quat_trs_matrix(const an8_quat& orientation, const core::vector3df& translation)
+{
+    core::matrix4 m = an8_quat_matrix(orientation);
+    m.setTranslation(translation);
+    return m;
+}
+
+
+//----------------------------------------------------------------------------
+// Loader data
+//----------------------------------------------------------------------------
+
+struct an8_mesh_record
+{
+    std::string mesh_name;
+    scene::SSkinMeshBuffer* buffer;
+    int buffer_id;
+    std::vector<int> point_index; // buffer vertex -> index in an8_mesh::points
+};
+
+struct an8_nobj_record
+{
+    int owner_joint;
+    const an8_namedobject* nobj;
+    std::vector<an8_mesh_record> meshes;
+};
+
+struct an8_joint_record
+{
+    scene::ISkinnedMesh::SJoint* joint;
+    const an8_bone* bone;
+    int parent_index;
+    core::matrix4 rest_local;
+    core::matrix4 rest_global;
+    core::matrix4 rest_inv;
+};
+
+
+static double rc_Interpolate(double min_a, double max_a, double mid_a, double min_b, double max_b)
+{
+    if(max_a == min_a)
+        return min_b;
+    return ( (mid_a-min_a)/(max_a-min_a)) * (max_b-min_b) + min_b;
+}
+
+
+//----------------------------------------------------------------------------
+// Mesh buffer creation
+//
+// The vertices are stored in the figure's bind (rest) space.  Irrlicht skins a
+// vertex as: sum(weight * GlobalAnimated * Inverse(GlobalRest) * vertex).
+//----------------------------------------------------------------------------
+
+scene::SSkinMeshBuffer* an8_build_mesh_buffer(scene::ISkinnedMesh* AnimatedMesh, const an8_mesh* mesh, an8_base nobj_base, double nobj_scale, const core::matrix4& joint_rest, std::vector<int>* point_index_out)
+{
+    scene::SSkinMeshBuffer* meshBuffer = NULL;
 
     core::array<video::S3DVertex> vertices;
-    vertices.clear();
-
-    video::S3DVertex v;
-
-    tmp_meshbuffer_data.meshbuffer_vertex_id.clear();
-
-    //std::cout << "debug[" << mesh.name << "][material]=" << mesh.material.name << std::endl;
-
-    //std::cout << "mat[col] " << (int)mesh.material.surface. << std::endl;
-    //std::cout << "mat[shininess] " << (int)mesh.material.surface.brilliance << std::endl;
+    core::array<irr::u16> indices;
 
     //-----Set Material------
-    an8_material a_mat = mesh.material;
+    an8_material a_mat = mesh->material;
     an8_surface_property a_prop;
 
     a_prop = a_mat.surface.ambient;
@@ -3450,50 +3137,34 @@ scene::SSkinMeshBuffer* addAN8MeshBuffer(an8::an8_project* p, scene::ISkinnedMes
     a_prop = a_mat.surface.diffuse;
     irr::video::SColor diffuse = irr::video::SColor(255, a_prop.color.r, a_prop.color.g, a_prop.color.b);
 
-    a_prop = a_mat.surface.emissive;
-    irr::video::SColor emissive = irr::video::SColor(255, a_prop.color.r, a_prop.color.g, a_prop.color.b);
-
     a_prop = a_mat.surface.specular;
     irr::video::SColor specular = irr::video::SColor(255, a_prop.color.r, a_prop.color.g, a_prop.color.b);
 
-    meshBuffer->getMaterial().Shininess = ( (a_mat.surface.specular.factor) == 0 ? 0 : 128 - (a_mat.surface.specular.factor * 100) );
-
-    //meshBuffer->getMaterial().MaterialType = irr::video::EMT_PARALLAX_MAP_SOLID;
-    emissive.set(0);
-
-    meshBuffer->getMaterial().AmbientColor = ambient;
-    meshBuffer->getMaterial().DiffuseColor = diffuse;
-    meshBuffer->getMaterial().EmissiveColor = emissive;
-    meshBuffer->getMaterial().SpecularColor = specular;
-
+    irr::video::SColor emissive(0);
     irr::video::SColor vert_color = diffuse;
 
     if(a_mat.surface.diffuse.texturename.compare("")!=0)
         vert_color.set(255,255,255,255);
 
-    //meshBuffer->getMaterial().Lighting = false;
+    //-----Object view transform and figure (named object) transform-----
+    // All transforms are built in the mirrored (X negated) space, the same
+    // space as the joint rest matrices and the stored vertex positions.
+    an8_quat mesh_orient = an8_quat_mirror(an8_quat_from_point4f(mesh->base.orientation));
+    core::vector3df mesh_origin((irr::f32)(-mesh->base.origin.x), (irr::f32)mesh->base.origin.y, (irr::f32)mesh->base.origin.z);
+    core::matrix4 mesh_matrix = an8_quat_trs_matrix(mesh_orient, mesh_origin);
 
-    //meshBuffer->getMaterial().BlendOperation = irr::video::EBO_ADD;
+    core::vector3df nobj_origin((irr::f32)(-nobj_base.origin.x), (irr::f32)nobj_base.origin.y, (irr::f32)nobj_base.origin.z);
+    core::matrix4 nobj_matrix = an8_quat_trs_matrix(an8_quat_mirror(an8_quat_from_point4f(nobj_base.orientation)), nobj_origin);
+    if(nobj_scale != 1.0 && nobj_scale != 0.0)
+    {
+        core::matrix4 scale_matrix;
+        scale_matrix.setScale((irr::f32)nobj_scale);
+        nobj_matrix = nobj_matrix * scale_matrix;
+    }
 
-    //std::cout << "Emissive: " << emissive.getRed() << ", " << emissive.getGreen() << ", " << emissive.getBlue() << std::endl;
-    //std::cout << "Phong: " << a_mat.surface.phongsize << std::endl;
-
-
-    //-----------------------
-
-    //-----Transformations applied to mesh in Object view in Anim8or-------
-    core::matrix4 transform_matrix;
-    transform_matrix.setTranslation( core::vector3df(mesh.base.origin.x,
-                                                     mesh.base.origin.y,
-                                                     mesh.base.origin.z));
-
-    core::vector3df rot;
-    core::quaternion quat( mesh.base.orientation.x, mesh.base.orientation.y, mesh.base.orientation.z, mesh.base.orientation.w );
-    quat.toEuler(rot);
-
-    transform_matrix.setRotationRadians(rot);
-
-    //----------------------------------------------------------------------
+    // apply mesh transform first, then scale and named object transform,
+    // then place the object in the figure at the owner bone's rest pose
+    core::matrix4 transform_matrix = joint_rest * nobj_matrix * mesh_matrix;
 
     an8::an8_point3f default_normal;
     default_normal.x = 0;
@@ -3504,315 +3175,609 @@ scene::SSkinMeshBuffer* addAN8MeshBuffer(an8::an8_project* p, scene::ISkinnedMes
     default_texture.u = 0;
     default_texture.v = 0;
 
-    core::array<irr::u16> indices;
-    indices.clear();
-
-    for(int i = 0; i < mesh.faces.size(); i++)
+    for(int i = 0; i < (int)mesh->faces.size(); i++)
     {
-        an8::an8_facedata face = mesh.faces[i];
+        an8::an8_facedata face = mesh->faces[i];
 
-        int vbuffer_start_index = vertices.size();
+        int vbuffer_start_index = (int)vertices.size();
 
-        for(int point_index = 0; point_index < face.num_points; point_index++)
+        for(int point_index = 0; point_index < face.num_points && point_index < (int)face.point_data.size(); point_index++)
         {
             int pi = face.point_data[point_index].point_index;
-            an8::an8_point3f point = mesh.points[pi];
+            if(pi < 0 || pi >= (int)mesh->points.size())
+                continue;
+
+            an8::an8_point3f point = mesh->points[pi];
 
             int normal_index = face.point_data[point_index].normal_index;
             an8::an8_point3f normal = default_normal;
 
-            if(normal_index >= 0 && normal_index < mesh.normals.size())
-            {
-                normal = mesh.normals[normal_index];
-            }
+            if(normal_index >= 0 && normal_index < (int)mesh->normals.size())
+                normal = mesh->normals[normal_index];
 
             int texture_index = face.point_data[point_index].texture_index;
             an8::an8_uv texture = default_texture;
 
-            if(texture_index >= 0 && texture_index < mesh.texcoords.size())
-            {
-                texture = mesh.texcoords[texture_index];
-            }
+            if(texture_index >= 0 && texture_index < (int)mesh->texcoords.size())
+                texture = mesh->texcoords[texture_index];
 
-            //The X coordinate needs to be negated to line up with the joint
-            v.Pos.set(-point.x, point.y, point.z);
-
-            //Transform the vertex to the object view space in anim8or
+            video::S3DVertex v;
+            v.Pos.set((irr::f32)(-point.x), (irr::f32)point.y, (irr::f32)point.z);
             transform_matrix.transformVect(v.Pos);
 
-            //NOTE: Negating the normal X to match the vertex
-            v.Normal.set(-normal.x, normal.y, normal.z);
+            v.Normal.set((irr::f32)(-normal.x), (irr::f32)normal.y, (irr::f32)normal.z);
+            transform_matrix.rotateVect(v.Normal);
+            if(v.Normal.getLengthSQ() > 0.0f)
+                v.Normal.normalize();
 
-            //I do 1 minus the texture v because the way anim8or expects the texture buffer to be aligned is just weird
-            v.TCoords.set(texture.u, 1-texture.v);
-            //v.Color.set(255,255,255,255);
+            // Anim8or's texture V axis is flipped compared to Irrlicht
+            v.TCoords.set((irr::f32)texture.u, (irr::f32)(1.0 - texture.v));
             v.Color.set(vert_color.color);
 
             vertices.push_back(v);
-            tmp_meshbuffer_data.meshbuffer_vertex_id.push_back(pi);
+            point_index_out->push_back(pi);
 
-            //Note: I could optimize a little by giving each vertex and id and only adding it if its
-            //      not already in the array but I am not doing it because I want to set multiple normals
-            //      for each vertex since anim8or outputs different normals depending on the face
-
-
-            //On the fly triangulation
+            // On the fly triangulation (triangle fan)
             if(point_index >= 2)
             {
                 int vbuffer_index = vbuffer_start_index + point_index;
 
-                indices.push_back(vbuffer_start_index);
-                indices.push_back(vbuffer_index-1);
-                indices.push_back(vbuffer_index);
+                // The X mirror reverses the triangle orientation, so the file's
+                // original winding now points the front face out in Irrlicht.
+                indices.push_back((irr::u16)vbuffer_start_index);
+                indices.push_back((irr::u16)(vbuffer_index-1));
+                indices.push_back((irr::u16)vbuffer_index);
             }
-
         }
-
     }
 
-    if(indices.size() > 0)
-    {
-        for(int i = 0; i < vertices.size(); i++)
-            meshBuffer->Vertices_Standard.push_back(vertices[i]);
-
-        for(int i = 0; i < indices.size(); i++)
-            meshBuffer->Indices.push_back(indices[i]);
-
-    }
-    else
-    {
-        meshBuffer->drop();
+    if(indices.size() == 0 || vertices.size() > 65535)
         return NULL;
-    }
 
+    // Only add the buffer once we know it has geometry
+    meshBuffer = AnimatedMesh->addMeshBuffer();
+
+    meshBuffer->Vertices_Standard.set_used(vertices.size());
+    for(int i = 0; i < (int)vertices.size(); i++)
+        meshBuffer->Vertices_Standard[i] = vertices[i];
+
+    meshBuffer->Indices.set_used(indices.size());
+    for(int i = 0; i < (int)indices.size(); i++)
+        meshBuffer->Indices[i] = indices[i];
+
+    meshBuffer->getMaterial().Shininess = ( (a_mat.surface.specular.factor) == 0 ? 0 : 128 - (a_mat.surface.specular.factor * 100) );
+    meshBuffer->getMaterial().AmbientColor = ambient;
+    meshBuffer->getMaterial().DiffuseColor = diffuse;
+    meshBuffer->getMaterial().EmissiveColor = emissive;
+    meshBuffer->getMaterial().SpecularColor = specular;
 
     return meshBuffer;
 }
 
 
-core::vector3df vectorRadiansToDegrees(core::vector3df r)
+//----------------------------------------------------------------------------
+// Skeleton
+//----------------------------------------------------------------------------
+
+static void an8_build_bone_tree(const an8_project* p, scene::ISkinnedMesh* AnimatedMesh, scene::ISkinnedMesh::SJoint* parent_joint,
+                                const an8_bone& bone, const an8_bone* parent_bone, int parent_index,
+                                std::vector<an8_joint_record>& joints, std::vector<an8_nobj_record>& nobjs)
 {
-    return core::vector3df( core::radToDeg(r.X), core::radToDeg(r.Y), core::radToDeg(r.Z) );
-}
+    scene::ISkinnedMesh::SJoint* joint = AnimatedMesh->addJoint(parent_joint);
+    joint->Name = bone.name.c_str();
 
-core::matrix4 calculate_bone_matrix(scene::ISkinnedMesh::SJoint* inJoint, an8::an8_bone* parent, bool should_translate=true)
-{
-    core::vector3df tvec( 0, parent->length, 0);
-    core::quaternion q(parent->orientation.x,
-                       parent->orientation.y,
-                       -parent->orientation.z,
-                       parent->orientation.w);
+    // A child bone's origin sits at the tip (end) of its parent bone.
+    // The root bone is an exception: its length does not move its children.
+    core::vector3df local_pos(0, 0, 0);
+    if(parent_bone && parent_index != 0)
+        local_pos.set(0, (irr::f32)parent_bone->length, 0);
 
+    an8_quat rest_q = an8_quat_mirror(an8_quat_from_point4f(bone.orientation));
 
+    // Rest local transform: translate to the parent tip, then rotate
+    core::matrix4 rest_local = an8_quat_matrix(rest_q);
+    rest_local.setTranslation(local_pos);
 
-    core::vector3df old_pos = parent->pos;
-    core::vector3df t = tvec;
-    core::matrix4 m = inJoint->GlobalMatrix;
-    core::vector3df old_rotation = m.getRotationDegrees();
+    joint->LocalMatrix = rest_local;
+    if(parent_index >= 0)
+        joint->GlobalMatrix = joints[parent_index].rest_global * rest_local;
+    else
+        joint->GlobalMatrix = rest_local;
 
-    core::vector3df angle;
-    q.toEuler(angle);
+    // For keyed joints Irrlicht rebuilds LocalAnimatedMatrix from
+    // Animatedrotation/Animatedposition.  Irrlicht 1.8 applies the inverse of the
+    // stored quaternion, so the conjugate has to be stored to get the rotation.
+    an8_quat rest_key_q = an8_quat_conjugate(rest_q);
+    joint->Animatedposition = local_pos;
+    joint->Animatedscale = core::vector3df(1, 1, 1);
+    joint->Animatedrotation.set((irr::f32)rest_key_q.x, (irr::f32)rest_key_q.y, (irr::f32)rest_key_q.z, (irr::f32)rest_key_q.w);
 
-    angle = vectorRadiansToDegrees(angle);
+    int joint_index = (int)joints.size();
 
+    an8_joint_record rec;
+    rec.joint = joint;
+    rec.bone = &bone;
+    rec.parent_index = parent_index;
+    rec.rest_local = rest_local;
+    rec.rest_global = joint->GlobalMatrix;
+    rec.rest_inv = rec.rest_global;
+    rec.rest_inv.makeInverse();
+    joints.push_back(rec);
 
-    m = rotateAxesXYZToEuler(old_rotation, angle, true);
-
-    core::matrix4 tm;
-    tm.setTranslation(old_pos);
-
-    if(should_translate)
-        m = tm * m;
-
-    return m;
-
-}
-
-
-//get the bone data for a figure
-bool getAN8BoneNode(an8::an8_project* p, scene::ISkinnedMesh* AnimatedMesh, scene::ISkinnedMesh::SJoint* inJoint, an8::an8_bone bone, an8::an8_bone parent_bone, an8::an8_irr_joint_data* parent_joint_data)
-{
-	scene::ISkinnedMesh::SJoint *joint = AnimatedMesh->addJoint(inJoint);
-	joint->Name = bone.name.c_str();
-
-	//The root bone won't have a position despite whats in the *.an8 file
-	joint->LocalMatrix.makeIdentity();
-	joint->GlobalMatrix.makeIdentity();
-
-	core::vector3df position(0,0,0);
-
-	bone.rot = core::quaternion(0,0,0,0);
-
-	core::matrix4 tm;
-
-	if(inJoint)
+    // Meshes attached to this bone
+    for(int c = 0; c < (int)bone.component.size(); c++)
     {
-        joint->GlobalMatrix = calculate_bone_matrix(inJoint, &parent_bone, true);
-        position.Y = parent_bone.length;
+        if(bone.component[c].type != AN8_COMPONENT_TYPE_NAMEDOBJECT)
+            continue;
 
-        tm = calculate_bone_matrix(inJoint, &parent_bone, false);
+        const an8_namedobject& nobj = bone.component[c].named_object;
+
+        const an8_object* obj = an8_find_object(p, nobj.name);
+        if(!obj)
+            continue;
+
+        an8_nobj_record nrec;
+        nrec.owner_joint = joint_index;
+        nrec.nobj = &nobj;
+
+        for(int oc = 0; oc < (int)obj->component.size(); oc++)
+        {
+            if(obj->component[oc].type != AN8_COMPONENT_TYPE_MESH)
+                continue;
+
+            an8_mesh_record mrec;
+            mrec.mesh_name = obj->component[oc].mesh.name;
+            mrec.buffer_id = -1;
+            mrec.buffer = an8_build_mesh_buffer(AnimatedMesh, &obj->component[oc].mesh, nobj.base, nobj.scale, joint->GlobalMatrix, &mrec.point_index);
+            if(mrec.buffer)
+            {
+                mrec.buffer_id = (int)AnimatedMesh->getMeshBufferCount() - 1;
+                nrec.meshes.push_back(mrec);
+            }
+        }
+
+        if(nrec.meshes.size() > 0)
+            nobjs.push_back(nrec);
     }
 
-    core::quaternion orient = core::quaternion(-bone.orientation.x,
-                                               -bone.orientation.y,
-                                               bone.orientation.z, //z needs to be reversed
-                                               -bone.orientation.w);
-
-
-    bone.rot = core::quaternion(-bone.orientation.x,
-                                -bone.orientation.y,
-                                bone.orientation.z, //z needs to be reversed
-                                -bone.orientation.w);
-
-	joint->GlobalMatrix.transformVect(position);
-	bone.pos = position;
-	bone.pos.Z = -bone.pos.Z;
-
-	position = core::vector3df(0, parent_bone.length, 0);
-	tm.transformVect(position);
-
-    joint->Animatedrotation = core::quaternion(0,0,0,-1);
-    joint->Animatedposition = position;
-
-
-    //Build LocalMatrix:
-	core::matrix4 positionMatrix;
-	positionMatrix.setTranslation( joint->Animatedposition );
-
-	core::matrix4 rotationMatrix;
-	joint->Animatedrotation.getMatrix_transposed(rotationMatrix);
-
-	joint->LocalMatrix = positionMatrix * rotationMatrix;
-
-
-
-    //Get Meshes  NOTE: a bone can have multiple meshes
-    std::vector<an8::an8_mesh> meshList;
-
-    an8::an8_irr_joint_data joint_data;
-    joint_data.parent_joint = inJoint;
-    joint_data.joint = joint;
-    joint_data.bone = bone;
-    joint_data.parent_length = parent_bone.length;
-
-
-    joint_data.GlobalMatrix = calculate_bone_matrix(joint, &bone, false);
-
-    getAN8MeshList(p, &bone.component, &meshList, &joint_data);
-
-    scene::SSkinMeshBuffer* meshBuffer;
-
-
-    for(int i = 0; i < meshList.size(); i++)
+    // Child bones
+    for(int b = 0; b < (int)bone.bone.size(); b++)
     {
-        //std::cout << "bone[" << bone.name << "] -> " << meshList[i].name << std::endl;
+        an8_build_bone_tree(p, AnimatedMesh, joint, bone.bone[b], &bone, joint_index, joints, nobjs);
+    }
+}
 
-        meshBuffer = addAN8MeshBuffer(p, AnimatedMesh, meshList[i]);
 
-        //loop through all the named objects for this joint
-        for(int n_obj_index = 0; n_obj_index < joint_data.namedobject.size(); n_obj_index++)
+//----------------------------------------------------------------------------
+// Weights
+//----------------------------------------------------------------------------
+
+static const an8_meshWeights* an8_find_mesh_weights(const an8_namedobject& nobj, const std::string& mesh_name)
+{
+    for(int i = 0; i < (int)nobj.meshWeights.size(); i++)
+    {
+        if(nobj.meshWeights[i].name.compare(mesh_name)==0)
+            return &nobj.meshWeights[i];
+    }
+    return NULL;
+}
+
+// Automatic (bone influence capsule) weight, used by figures without weighted
+// paint data
+static double an8_capsule_weight(const an8_joint_record& jr, const core::vector3df& v_bind)
+{
+    const an8_influence& inf = jr.bone->influence;
+
+    if(jr.bone->length <= 0.0)
+        return 0.0;
+    if(inf.inRadius0 <= 0.0 && inf.outRadius0 <= 0.0 && inf.inRadius1 <= 0.0 && inf.outRadius1 <= 0.0)
+        return 0.0;
+
+    // Vertex in bone local space (bone origin at 0, bone along +Y)
+    core::vector3df v_out = v_bind;
+    jr.rest_inv.transformVect(v_out);
+
+    double center0 = inf.center0;
+    double inRadius0 = inf.inRadius0;
+    double outRadius0 = inf.outRadius0;
+    double center1 = inf.center1;
+    double inRadius1 = inf.inRadius1;
+    double outRadius1 = inf.outRadius1;
+
+    double c0_y = jr.bone->length * center0;
+    double c1_y = jr.bone->length * center1;
+
+    double dist_from_center = 0;
+    double weight = 0;
+
+    if( v_out.Y < c0_y )
+    {
+        double dx = v_out.X;
+        double dy = v_out.Y - c0_y;
+        double dz = v_out.Z;
+        dist_from_center = sqrt(dx*dx + dy*dy + dz*dz);
+        if(dist_from_center > outRadius0)
+            weight = 0;
+        else if(dist_from_center <= inRadius0)
+            weight = 1;
+        else
+            weight = rc_Interpolate( inRadius0, outRadius0, dist_from_center, 1, 0);
+    }
+    else if( v_out.Y > c1_y )
+    {
+        double dx = v_out.X;
+        double dy = v_out.Y - c1_y;
+        double dz = v_out.Z;
+        dist_from_center = sqrt(dx*dx + dy*dy + dz*dz);
+        if(dist_from_center > outRadius1)
+            weight = 0;
+        else if(dist_from_center <= inRadius1)
+            weight = 1;
+        else
+            weight = rc_Interpolate( inRadius1, outRadius1, dist_from_center, 1, 0);
+    }
+    else
+    {
+        double dx = v_out.X;
+        double dz = v_out.Z;
+        dist_from_center = sqrt(dx*dx + dz*dz);
+
+        double inRadius2 = rc_Interpolate( c0_y, c1_y, v_out.Y, inRadius0, inRadius1);
+        double outRadius2 = rc_Interpolate( c0_y, c1_y, v_out.Y, outRadius0, outRadius1);
+
+        if(dist_from_center > outRadius2)
+            weight = 0;
+        else if(dist_from_center <= inRadius2)
+            weight = 1;
+        else
+            weight = rc_Interpolate( inRadius2, outRadius2, dist_from_center, 1, 0);
+    }
+
+    return weight;
+}
+
+// Weight above this value is made 1.0 and all other weights of the point are dropped
+static const double AN8_HARD_WEIGHT_THRESHOLD = 0.9;
+
+static void an8_apply_weights(const an8_project* p, scene::ISkinnedMesh* AnimatedMesh, const an8_figure* figure,
+                              std::vector<an8_joint_record>& joints, std::vector<an8_nobj_record>& nobjs)
+{
+    (void)p;
+
+    std::vector<int> w_joint;
+    std::vector<double> w_value;
+
+    for(int n = 0; n < (int)nobjs.size(); n++)
+    {
+        an8_nobj_record& nr = nobjs[n];
+        const an8_namedobject& nobj = *nr.nobj;
+        const int wb_count = (int)nobj.weightedBy.size();
+
+        // Find the joint of each weightedBy bone once
+        std::vector<int> wb_joint(wb_count, -1);
+        for(int wb = 0; wb < wb_count; wb++)
         {
-            an8::an8_namedobject* n_obj = &joint_data.namedobject[n_obj_index];
-
-            //loop through all the meshList indices stored when getAN8MeshList() was called
-            for(int m_index = 0; m_index < n_obj->meshList_index.size(); m_index++)
+            const std::string& bone_name = nobj.weightedBy[wb].bone_name;
+            for(int j = 0; j < (int)joints.size(); j++)
             {
-                //if this current index is in the list then store the mesh buffer in the named object
-                // NOTE: I need to store it here so I can reference it when applying weights later
-                if(i == n_obj->meshList_index[m_index])
+                if(joints[j].bone->name.compare(bone_name)==0)
                 {
-                    n_obj->meshBufferList.push_back(meshBuffer);
-                    n_obj->meshBufferData.push_back(tmp_meshbuffer_data);
-                    n_obj->base_bone = bone.name;
-
-                    //apply named object transformations from figure view
-                    core::vector3df nobj_translate(n_obj->base.origin.x, n_obj->base.origin.y, -n_obj->base.origin.z);
-                    meshBuffer->Transformation.setTranslation(nobj_translate);
-
-                    core::quaternion nobj_rotate(-n_obj->base.orientation.x, -n_obj->base.orientation.y, n_obj->base.orientation.z, n_obj->base.orientation.w);
-                    meshBuffer->Transformation *= (quat_isZero(nobj_rotate) ? irr::core::IdentityMatrix : nobj_rotate.getMatrix());
+                    wb_joint[wb] = j;
+                    break;
                 }
             }
         }
-    }
 
-    meshList.clear();
+        std::vector<double> w_strength(wb_count, 0.0);
+        w_joint.reserve(wb_count);
+        w_value.reserve(wb_count);
 
-    //loop through all the joint_data in the project up to this point
-    for(int jd_index = 0; jd_index < p->irr_joint_data.size(); jd_index++)
-    {
-        //loop through the named objects in joint data
-        for(int n_obj_index = 0; n_obj_index < p->irr_joint_data[jd_index].namedobject.size(); n_obj_index++)
+        for(int m = 0; m < (int)nr.meshes.size(); m++)
         {
-            an8::an8_namedobject* n_obj = &p->irr_joint_data[jd_index].namedobject[n_obj_index];
+            an8_mesh_record& mr = nr.meshes[m];
+            int buffer_id = mr.buffer_id;
+            if(buffer_id < 0 || buffer_id >= (int)AnimatedMesh->getMeshBufferCount())
+                continue;
 
-            //loop through the weightedBy to see if the current bone weights it
-            for(int wb_index = 0; wb_index < n_obj->weightedBy.size(); wb_index++)
+            scene::SSkinMeshBuffer* buffer = (scene::SSkinMeshBuffer*)AnimatedMesh->getMeshBuffer(buffer_id);
+            const an8_meshWeights* mw = an8_find_mesh_weights(nobj, mr.mesh_name);
+            const bool use_capsule = (!mw && !figure->useWeights);
+            const int vertex_count = (int)buffer->Vertices_Standard.size();
+
+            for(int v = 0; v < vertex_count; v++)
             {
-                std::string wb = n_obj->weightedBy[wb_index].bone_name;
+                int pi = (v < (int)mr.point_index.size()) ? mr.point_index[v] : -1;
 
-                //if the named object is weighted by the current bone then add the named object to this bones joint_data
-                if(wb.compare(bone.name)==0)
+                w_joint.clear();
+                w_value.clear();
+
+                if(mw)
                 {
-                    bool should_add = true;
+                    for(int wb = 0; wb < wb_count; wb++)
+                        w_strength[wb] = 0.0;
 
-                    //loop through named objects in joint to make sure the current object isn't in there
-                    for(int jdn_index = 0; jdn_index < joint_data.namedobject.size(); jdn_index++)
+                    if(pi >= 0 && pi < (int)mw->vertexWeight.size())
                     {
-                        if(joint_data.namedobject[jdn_index].name.compare(n_obj->name)==0)
+                        const an8_vertexWeight& vw = mw->vertexWeight[pi];
+                        for(int k = 0; k < (int)vw.boneWeight.size(); k++)
                         {
-                            should_add = false;
-                            break;
+                            int bi = (int)vw.boneWeight[k].bone_index;
+                            if(bi >= 0 && bi < wb_count)
+                                w_strength[bi] += vw.boneWeight[k].weight;
                         }
                     }
 
-                    if(should_add)
-                        joint_data.namedobject.push_back(n_obj[0]);
+                    for(int wb = 0; wb < wb_count; wb++)
+                    {
+                        int joint_index = wb_joint[wb];
+                        if(joint_index < 0 || w_strength[wb] <= 0.0)
+                            continue;
+                        w_joint.push_back(joint_index);
+                        w_value.push_back(w_strength[wb]);
+                    }
+                }
+                else if(use_capsule)
+                {
+                    const core::vector3df& pos = buffer->Vertices_Standard[v].Pos;
+                    for(int wb = 0; wb < wb_count; wb++)
+                    {
+                        int joint_index = wb_joint[wb];
+                        if(joint_index < 0)
+                            continue;
+                        double strength = an8_capsule_weight(joints[joint_index], pos);
+                        if(strength <= 0.0)
+                            continue;
+                        w_joint.push_back(joint_index);
+                        w_value.push_back(strength);
+                    }
+                }
+
+                // A weight above the threshold makes the point rigid: that weight
+                // becomes 1.0 and the small weights of the other bones are dropped.
+                bool hard = false;
+                for(size_t k = 0; k < w_value.size(); k++)
+                {
+                    if(w_value[k] > AN8_HARD_WEIGHT_THRESHOLD)
+                    {
+                        hard = true;
+                        break;
+                    }
+                }
+
+                if(w_joint.empty())
+                {
+                    // Unweighted vertex: move it with the bone that owns the mesh.
+                    scene::ISkinnedMesh::SWeight* vert_weight = AnimatedMesh->addWeight(joints[nr.owner_joint].joint);
+                    vert_weight->buffer_id = (irr::u16)buffer_id;
+                    vert_weight->vertex_id = (irr::u32)v;
+                    vert_weight->strength = 1.0f;
+                    continue;
+                }
+
+                for(size_t k = 0; k < w_joint.size(); k++)
+                {
+                    double strength = w_value[k];
+                    if(hard)
+                    {
+                        if(strength <= AN8_HARD_WEIGHT_THRESHOLD)
+                            continue;
+                        strength = 1.0;
+                    }
+
+                    scene::ISkinnedMesh::SWeight* vert_weight = AnimatedMesh->addWeight(joints[w_joint[k]].joint);
+                    vert_weight->buffer_id = (irr::u16)buffer_id;
+                    vert_weight->vertex_id = (irr::u32)v;
+                    vert_weight->strength = (irr::f32)strength;
                 }
             }
         }
     }
-
-    //push joint data onto the project tmp data list (Its ghetto but it works)
-    p->irr_joint_data.push_back(joint_data);
-
-    //Add Child Bones
-
-    for(int i = 0; i < bone.bone.size(); i++)
-    {
-        getAN8BoneNode(p, AnimatedMesh, joint, bone.bone[i], bone, &joint_data);
-    }
-
-    return true;
 }
 
 
-struct old_mesh_buffer
-{
-    irr::u16 id;
-    scene::SSkinMeshBuffer buffer;
-};
+//----------------------------------------------------------------------------
+// Animation keys
+//----------------------------------------------------------------------------
 
-irr::s32 idInList( std::vector< old_mesh_buffer > idList, irr::u16 id)
+// hint is the current key segment.  Frames are sampled in order, so the
+// search only moves forward.
+static double an8_track_value(const std::vector<an8_floatkey>& keys, int frame, size_t& hint)
 {
-    irr::s32 list_index = -1;
-    for(int i = 0; i < idList.size(); i++)
+    if(keys.empty())
+        return 0.0;
+    if(frame <= (int)keys.front().frame_index)
+        return keys.front().value;
+
+    while(hint + 1 < keys.size() && frame > (int)keys[hint+1].frame_index)
+        ++hint;
+
+    if(hint + 1 >= keys.size())
+        return keys.back().value;
+
+    int f0 = (int)keys[hint].frame_index;
+    int f1 = (int)keys[hint+1].frame_index;
+    if(f1 == f0)
+        return keys[hint+1].value;
+    double t = (double)(frame - f0) / (double)(f1 - f0);
+    return keys[hint].value + (keys[hint+1].value - keys[hint].value) * t;
+}
+
+static void an8_sort_keys(std::vector<an8_floatkey>& keys)
+{
+    for(size_t i = 1; i < keys.size(); i++)
     {
-        if(idList[i].id == id)
+        an8_floatkey k = keys[i];
+        size_t j = i;
+        while(j > 0 && keys[j-1].frame_index > k.frame_index)
         {
-            list_index = i;
-            break;
+            keys[j] = keys[j-1];
+            j--;
+        }
+        keys[j] = k;
+    }
+}
+
+// Adds the scene's figureelement joint controllers as Irrlicht rotation keys.
+static void an8_addKeys(const an8_project* p, scene::ISkinnedMesh* AnimatedMesh, int scene_index, int element_index,
+                        std::vector<an8_joint_record>& joints)
+{
+    if(scene_index < 0 || scene_index >= (int)p->scenes.size())
+        return;
+
+    const an8_element* element = &p->scenes[scene_index].elements[element_index];
+
+    if(element->element_type != ELEMENT_TYPE_FIGURE)
+        return;
+
+    for(int j = 0; j < (int)joints.size(); j++)
+    {
+        const an8_bone& bone = *joints[j].bone;
+
+        std::vector<an8_floatkey> keys[3];
+        bool has_controller = false;
+
+        for(int c = 0; c < (int)element->controller.size(); c++)
+        {
+            const an8_controller& ctrl = element->controller[c];
+
+            if(ctrl.name.size() < 9 || ctrl.name.compare(0, 6, "joint.") != 0)
+                continue;
+
+            // controller name is "joint.<bone name>-<axis>"
+            std::string rest = ctrl.name.substr(6);
+            char axis = rest[rest.size()-1];
+            std::string cbone = rest.substr(0, rest.size()-2);
+
+            if(cbone.compare(bone.name) != 0)
+                continue;
+
+            has_controller = true;
+
+            int axis_index = -1;
+            if(axis == 'X' || axis == 'x') axis_index = 0;
+            else if(axis == 'Y' || axis == 'y') axis_index = 1;
+            else if(axis == 'Z' || axis == 'z') axis_index = 2;
+            if(axis_index < 0)
+                continue;
+
+            for(int k = 0; k < (int)ctrl.track.floatkey.size(); k++)
+                keys[axis_index].push_back(ctrl.track.floatkey[k]);
+            an8_sort_keys(keys[axis_index]);
+        }
+
+        if(!has_controller)
+            continue;
+
+        // All frames where any of the three axis tracks has a key
+        std::vector<int> frames;
+        for(int a = 0; a < 3; a++)
+            for(int k = 0; k < (int)keys[a].size(); k++)
+                frames.push_back((int)keys[a][k].frame_index);
+
+        if(frames.empty())
+            frames.push_back(0);
+
+        // sort + unique
+        for(size_t i = 1; i < frames.size(); i++)
+        {
+            int f = frames[i];
+            size_t q = i;
+            while(q > 0 && frames[q-1] > f)
+            {
+                frames[q] = frames[q-1];
+                q--;
+            }
+            frames[q] = f;
+        }
+        std::vector<int> unique_frames;
+        for(size_t i = 0; i < frames.size(); i++)
+            if(unique_frames.empty() || unique_frames.back() != frames[i])
+                unique_frames.push_back(frames[i]);
+
+        // Anim8or interpolates the X, Y and Z angles separately.  Sample every
+        // frame so Irrlicht follows the same per-axis motion between keys
+        // (Irrlicht would otherwise slerp the combined rotation between keys).
+        int last_frame = unique_frames.back();
+
+        an8_quat rest_q = an8_quat_mirror(an8_quat_from_point4f(bone.orientation));
+
+        size_t track_pos[3] = {0, 0, 0};
+
+        for(int frame = 0; frame <= last_frame; frame++)
+        {
+            double ax = an8_track_value(keys[0], frame, track_pos[0]);
+            double ay = an8_track_value(keys[1], frame, track_pos[1]);
+            double az = an8_track_value(keys[2], frame, track_pos[2]);
+
+            // Anim8or rotates around the bone's local X, Y then Z axes
+            an8_quat dof = an8_quat_mul(an8_quat_mul(an8_quat_from_axis_angle('X', ax),
+                                                     an8_quat_from_axis_angle('Y', ay)),
+                                        an8_quat_from_axis_angle('Z', az));
+            dof = an8_quat_mirror(dof);
+            an8_quat desired = an8_quat_mul(rest_q, dof);
+
+            // Irrlicht 1.8 applies the inverse of a rotation key
+            an8_quat key_q = an8_quat_conjugate(desired);
+
+            scene::ISkinnedMesh::SRotationKey* rkey = AnimatedMesh->addRotationKey(joints[j].joint);
+            rkey->frame = (irr::f32)frame;
+            rkey->rotation.set((irr::f32)key_q.x, (irr::f32)key_q.y, (irr::f32)key_q.z, (irr::f32)key_q.w);
         }
     }
-    return list_index;
+
+    // Figure level position and scale controllers are applied to the root joint
+    if(joints.size() > 0)
+    {
+        bool has_position_keys = false;
+
+        for(int c = 0; c < (int)element->controller.size(); c++)
+        {
+            const an8_controller& ctrl = element->controller[c];
+
+            if(ctrl.name.compare("position") == 0)
+            {
+                for(int k = 0; k < (int)ctrl.track.pointkey.size(); k++)
+                {
+                    const an8_pointkey& pkey_in = ctrl.track.pointkey[k];
+                    scene::ISkinnedMesh::SPositionKey* pkey = AnimatedMesh->addPositionKey(joints[0].joint);
+                    pkey->frame = (irr::f32)pkey_in.frame_index;
+                    pkey->position.set((irr::f32)(-pkey_in.value.x), (irr::f32)pkey_in.value.y, (irr::f32)pkey_in.value.z);
+                    has_position_keys = true;
+                }
+            }
+            else if(ctrl.name.compare("scale") == 0)
+            {
+                for(int k = 0; k < (int)ctrl.track.floatkey.size(); k++)
+                {
+                    const an8_floatkey& fkey_in = ctrl.track.floatkey[k];
+                    scene::ISkinnedMesh::SScaleKey* skey = AnimatedMesh->addScaleKey(joints[0].joint);
+                    skey->frame = (irr::f32)fkey_in.frame_index;
+                    skey->scale.set((irr::f32)fkey_in.value, (irr::f32)fkey_in.value, (irr::f32)fkey_in.value);
+                }
+            }
+        }
+
+        // No position controller: use the element location as a static
+        // position key, so the root joint always has a position track.
+        if(!has_position_keys)
+        {
+            scene::ISkinnedMesh::SPositionKey* pkey = AnimatedMesh->addPositionKey(joints[0].joint);
+            pkey->frame = 0;
+            pkey->position.set((irr::f32)(-element->loc.x), (irr::f32)element->loc.y, (irr::f32)element->loc.z);
+        }
+    }
 }
 
 
-scene::IAnimatedMesh* loadAN8Scene(IrrlichtDevice* device, an8::an8_project a_file, std::string scene_name)
+//----------------------------------------------------------------------------
+// Scene loader
+//----------------------------------------------------------------------------
+
+scene::IAnimatedMesh* loadAN8Scene(IrrlichtDevice* device, const an8::an8_project& a_file, const std::string& scene_name)
 {
     int scene_index = -1;
 
-    for(int i = 0; i < a_file.scenes.size(); i++)
+    for(int i = 0; i < (int)a_file.scenes.size(); i++)
     {
         if(a_file.scenes[i].name.compare(scene_name)==0)
         {
@@ -3827,154 +3792,37 @@ scene::IAnimatedMesh* loadAN8Scene(IrrlichtDevice* device, an8::an8_project a_fi
         return NULL;
     }
 
-    an8::an8_scene mesh_scene = a_file.scenes[scene_index];
-
+    const an8::an8_scene& mesh_scene = a_file.scenes[scene_index];
 
     scene::ISceneManager* smgr = device->getSceneManager();
 
     scene::ISkinnedMesh* mesh = smgr->createSkinnedMesh();
 
-    //tmp variables
-    an8::an8_element element;
-    an8::an8_figure figure;
-    an8::an8_object obj;
+    int framerate = (int)a_file.environment.framerate;
+    if(framerate <= 0)
+        framerate = 25;
 
-    std::vector<an8::an8_mesh> meshList;
-    std::vector<old_mesh_buffer> figure_transformed_meshBuffers;
-
-
-
-    //Make magic happen
-    for(int i = 0; i < mesh_scene.elements.size(); i++)
+    for(int i = 0; i < (int)mesh_scene.elements.size(); i++)
     {
-        element = mesh_scene.elements[i];
+        const an8::an8_element& element = mesh_scene.elements[i];
 
-        switch(mesh_scene.elements[i].element_type)
-        {
-            case ELEMENT_TYPE_FIGURE:
+        if(element.element_type != ELEMENT_TYPE_FIGURE)
+            continue;
 
-                if(!getAN8Figure(&a_file, element.obj_name, &figure))
-                    continue;
+        const an8::an8_figure* figure = an8_find_figure(&a_file, element.obj_name);
+        if(!figure)
+            continue;
 
-                a_file.node_figure = figure;
+        std::vector<an8_joint_record> joints;
+        std::vector<an8_nobj_record> nobjs;
 
-                figure.bone.length = 0;
-
-                getAN8BoneNode(&a_file, mesh, (scene::ISkinnedMesh::SJoint*)0, figure.bone, figure.bone, (an8::an8_irr_joint_data*)0);
-
-                for(int n = 0; n < a_file.irr_joint_data.size(); n++)
-                {
-
-                    for(int n_obj_index = 0; n_obj_index < a_file.irr_joint_data[n].namedobject.size(); n_obj_index++)
-                    {
-                        an8::an8_namedobject* n_obj = &a_file.irr_joint_data[n].namedobject[n_obj_index];
-
-                        a_file.irr_joint_data[n].namedobject_index = n_obj_index;
-
-                        for(int mbuffer_index = 0; mbuffer_index < n_obj->meshBufferList.size(); mbuffer_index++)
-                        {
-                            scene::SSkinMeshBuffer* mesh_buffer = n_obj->meshBufferList[mbuffer_index];
-
-                            irr::u16 mesh_buffer_id = -1;
-
-                            //loop through the meshes to get the index
-                            for(int mbi = 0; mbi < mesh->getMeshBufferCount(); mbi++)
-                            {
-                                scene::SSkinMeshBuffer* mb = mesh->getMeshBuffers()[mbi];
-                                if(mb == mesh_buffer)
-                                {
-                                    mesh_buffer_id = mbi;
-                                    break;
-                                }
-                            }
-
-                            if(mesh_buffer_id < 0)
-                            {
-                                std::cout << "NO BUFFER ID" << std::endl;
-                                continue;
-                            }
-
-                            //loop through all the vertices in the buffer
-                            //std::cout << "Loop through vertices: " << mesh_buffer->Vertices_Standard.size() << std::endl;
-
-                            irr::s32 meshBuffer_figure_transform_calculated = idInList(figure_transformed_meshBuffers, mesh_buffer_id);
-
-                            if(meshBuffer_figure_transform_calculated >= 0)
-                                mesh_buffer_id = figure_transformed_meshBuffers[meshBuffer_figure_transform_calculated].id;
-
-                            if(meshBuffer_figure_transform_calculated < 0)
-                            {
-                                old_mesh_buffer omb;
-                                omb.id = mesh_buffer_id;
-                                omb.buffer = mesh_buffer[0];
-                                figure_transformed_meshBuffers.push_back(omb);
-                            }
-
-
-                            for(int vert_index = 0; vert_index < mesh_buffer->Vertices_Standard.size(); vert_index++)
-                            {
-                                video::S3DVertex vertex;
-                                if(meshBuffer_figure_transform_calculated < 0)
-                                {
-                                    vertex = mesh_buffer->Vertices_Standard[vert_index];
-                                }
-                                else
-                                {
-                                    vertex = figure_transformed_meshBuffers[meshBuffer_figure_transform_calculated].buffer.Vertices_Standard[vert_index];
-                                }
-                                an8::an8_irr_joint_data* joint_data = &a_file.irr_joint_data[n];
-
-                                scene::ISkinnedMesh::SWeight* vert_weight = mesh->addWeight(joint_data->joint);
-
-                                vert_weight->buffer_id = mesh_buffer_id;
-                                vert_weight->vertex_id = vert_index;
-
-                                vert_weight->strength = an8_calculate_figure_transform(&vertex, &a_file.irr_joint_data[n], n_obj->meshBufferData[mbuffer_index].meshbuffer_vertex_id[vert_index], figure.useWeights );
-
-                                if(meshBuffer_figure_transform_calculated < 0)
-                                    mesh_buffer->Vertices_Standard[vert_index] = vertex;
-                            }
-
-                        }
-                    }
-                }
-
-                an8_addKeys(&a_file, mesh, scene_index, i);
-
-                break;
-
-            case ELEMENT_TYPE_OBJECT:
-
-                //std::cout << "obj_name = " << element.obj_name << std::endl;
-
-                //an8::an8_figure obj_figure;
-                //obj_figure.name = an8::str_replace(element.obj_name, " ", "") + "_figure";
-
-                //an8::an8_bone obj_root_bone;
-                //obj_root_bone.orientation.x = 0;
-                //obj_root_bone.orientation.y = 0;
-                //obj_root_bone.orientation.z = 0;
-                //obj_root_bone.orientation.w = 0;
-
-                //obj_figure.bone = obj_root_bone;
-
-                //a_file.node_figure = figure;
-
-                //figure.bone.length = 0;
-
-                //getAN8BoneNode(&a_file, mesh, (scene::ISkinnedMesh::SJoint*)0, figure.bone, figure.bone, (an8::an8_irr_joint_data*)0);
-
-                break;
-        }
+        an8_build_bone_tree(&a_file, mesh, NULL, figure->bone, NULL, -1, joints, nobjs);
+        an8_apply_weights(&a_file, mesh, figure, joints, nobjs);
+        an8_addKeys(&a_file, mesh, scene_index, i, joints);
     }
 
-
-
+    mesh->setAnimationSpeed((irr::f32)framerate);
     mesh->finalize();
-
-
-    //irr::scene::IMeshManipulator *meshManip = device->getSceneManager()->getMeshManipulator();
-    //meshManip->flipSurfaces(mesh);
 
     return mesh;
 }

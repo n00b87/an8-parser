@@ -1,5 +1,5 @@
 #include <iostream>
-#include <irrlicht/irrlicht.h>
+#include <irrlicht.h>
 #include "an8parser.h"
 #include <cmath>
 
@@ -88,7 +88,7 @@ int main()
 
 	// create device
 	IrrlichtDevice *device =
-		createDevice(driverType, core::dimension2d<u32>(640, 480), 16, false);
+		createDevice(driverType, core::dimension2d<u32>(1280, 720), 16, false);
 
 	if (device == 0)
 		return 1; // could not create selected driver.
@@ -98,12 +98,12 @@ int main()
 
 	device->getFileSystem()->addFileArchive("media/map-20kdm2.pk3");
 
-	scene::IAnimatedMesh* q3levelmesh = smgr->getMesh("20kdm2.bsp");
-	scene::IMeshSceneNode* q3node = 0;
+	//scene::IAnimatedMesh* q3levelmesh = smgr->getMesh("20kdm2.bsp");
+	//scene::IMeshSceneNode* q3node = 0;
 
 	// The Quake mesh is pickable, but doesn't get highlighted.
-	if (q3levelmesh)
-		q3node = smgr->addOctreeSceneNode(q3levelmesh->getMesh(0), 0, IDFlag_IsPickable);
+	//if (q3levelmesh)
+		//q3node = smgr->addOctreeSceneNode(q3levelmesh->getMesh(0), 0, IDFlag_IsPickable);
 
 	/*
 	So far so good, we've loaded the quake 3 level like in tutorial 2. Now,
@@ -122,7 +122,7 @@ int main()
 
 	scene::ITriangleSelector* selector = 0;
 
-	if (q3node)
+	/*if (q3node)
 	{
 		q3node->setPosition(core::vector3df(-1350,-130,-1400));
 
@@ -130,23 +130,17 @@ int main()
 				q3node->getMesh(), q3node, 128);
 		q3node->setTriangleSelector(selector);
 		// We're not done with this selector yet, so don't drop it.
-	}
+	}*/
 
 
 	scene::ICameraSceneNode* camera =
+		//smgr->addCameraSceneNode();
 		smgr->addCameraSceneNodeFPS(0, 100.0f, .3f, ID_IsNotPickable, 0, 0, true, 3.f);
-	camera->setPosition(core::vector3df(50,50,-60));
-	camera->setTarget(core::vector3df(-70,30,-60));
+	camera->setPosition(core::vector3df(-127.47,144.81,180.69));
+	//camera->setTarget(core::vector3df(-70,30,-60));
+	camera->setRotation(core::vector3df(-31.2, -123.6, -0.036));
 
-	if (selector)
-	{
-		scene::ISceneNodeAnimator* anim = smgr->createCollisionResponseAnimator(
-			selector, camera, core::vector3df(30,50,30),
-			core::vector3df(0,-10,0), core::vector3df(0,30,0));
-		selector->drop(); // As soon as we're done with the selector, drop it.
-		camera->addAnimator(anim);
-		anim->drop();  // And likewise, drop the animator when we're done referring to it.
-	}
+
 
 	// Now I create three animated characters which we can pick, a dynamic light for
 	// lighting them, and a billboard for drawing where we found an intersection.
@@ -156,13 +150,13 @@ int main()
 	device->getCursorControl()->setVisible(false);
 
 	// Add the billboard.
-	scene::IBillboardSceneNode * bill = smgr->addBillboardSceneNode();
-	bill->setMaterialType(video::EMT_TRANSPARENT_ADD_COLOR );
-	bill->setMaterialTexture(0, driver->getTexture("media/particle.bmp"));
-	bill->setMaterialFlag(video::EMF_LIGHTING, false);
-	bill->setMaterialFlag(video::EMF_ZBUFFER, false);
-	bill->setSize(core::dimension2d<f32>(20.0f, 20.0f));
-	bill->setID(ID_IsNotPickable); // This ensures that we don't accidentally ray-pick it
+	//scene::IBillboardSceneNode * bill = smgr->addBillboardSceneNode();
+	//bill->setMaterialType(video::EMT_TRANSPARENT_ADD_COLOR );
+	//bill->setMaterialTexture(0, driver->getTexture("media/particle.bmp"));
+	//bill->setMaterialFlag(video::EMF_LIGHTING, false);
+	//bill->setMaterialFlag(video::EMF_ZBUFFER, false);
+	//bill->setSize(core::dimension2d<f32>(20.0f, 20.0f));
+	//bill->setID(ID_IsNotPickable); // This ensures that we don't accidentally ray-pick it
 
 	/* Add 3 animated hominids, which we can pick using a ray-triangle intersection.
 	They all animate quite slowly, to make it easier to see that accurate triangle
@@ -174,6 +168,7 @@ int main()
 
 	an8::an8_project p = an8::loadAN8("assets/test5.an8");
 	p = an8::loadAN8("assets/knight_f4.an8");
+	p = an8::loadAN8("assets/an8_scene_test.an8");
 
 	std::cout << "test load: " << p.scenes.size() << std::endl;
 	//device->drop();
@@ -186,12 +181,12 @@ int main()
 	node = smgr->addAnimatedMeshSceneNode(test_mesh,
 						0, IDFlag_IsPickable | IDFlag_IsHighlightable);
 	//node->setPosition(core::vector3df(90,-15,-140)); // Put its feet on the floor.
-	//node->setScale(core::vector3df(0.5f, 0.5f, 0.5f)); // Make it appear realistically scaled
+	//node->setScale(core::vector3df(-1.0f, 1.0f, 1.0f)); // Make it appear realistically scaled
 	//node->setMD2Animation(scene::EMAT_POINT);
 	//node->setAnimationSpeed(20.f);
 	node->setCurrentFrame(0);
-	node->setAnimationSpeed(12);
-	//node->setFrameLoop(0, 51);
+	node->setAnimationSpeed(20);
+	node->setFrameLoop(0, 51);
 	node->setLoopMode(true);
 	//node->setPosition( node->getPosition() + core::vector3df(0,130,0));
 	std::cout << "node: " << node->getMesh()->getFrameCount() << std::endl;
@@ -229,7 +224,7 @@ int main()
 	while(device->run())
 	if (device->isWindowActive())
 	{
-		driver->beginScene(true, true, 0);
+		driver->beginScene(true, true, video::SColor(255, 100, 100, 100));
 		smgr->drawAll();
 
 		// Unlight any currently highlighted scene node
@@ -271,12 +266,12 @@ int main()
 		// and draw the triangle that was hit.
 		if(selectedSceneNode)
 		{
-			bill->setPosition(intersection);
+			//bill->setPosition(intersection);
 
 			// We need to reset the transform before doing our own rendering.
-			driver->setTransform(video::ETS_WORLD, core::matrix4());
-			driver->setMaterial(material);
-			driver->draw3DTriangle(hitTriangle, video::SColor(0,255,0,0));
+			//driver->setTransform(video::ETS_WORLD, core::matrix4());
+			//driver->setMaterial(material);
+			//driver->draw3DTriangle(hitTriangle, video::SColor(0,255,0,0));
 
 			// We can check the flags for the scene node that was hit to see if it should be
 			// highlighted. The animated nodes can be highlighted, but not the Quake level mesh
@@ -292,7 +287,7 @@ int main()
 
 		// We're all done drawing, so end the scene.
 
-		drawJointCircles(device, camera, node, 10);
+		//drawJointCircles(device, camera, node, 10);
 
 		driver->endScene();
 
@@ -307,7 +302,7 @@ int main()
 			str += "] FPS:";
 			str += fps;
 
-			device->setWindowCaption(str.c_str());
+			//device->setWindowCaption(str.c_str());
 			lastFPS = fps;
 		}
 	}
